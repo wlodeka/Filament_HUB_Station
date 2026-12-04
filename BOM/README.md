@@ -6,8 +6,8 @@ Quantities describe the owner's GUITION build. Reference prices are vendor listi
 |---:|---|---|---:|
 | 1 | GUITION controller/display | JC3248W535, 3.5 in, ESP32-S3, 480 × 320. Match the exact board marking when ordering. [GUITION board specifications](https://www.guition.com/icms/upload/fb081940d6fc11f09850077a33e1404f/FTPData/UEditor/file/2026121/1768961095054/JC3248W535%20Specifications-EN.pdf) | — |
 | 1 | Scale ADC | [Adafruit NAU7802, product 4538](https://www.adafruit.com/product/4538) | $5.95 |
-| 1 | Spectral sensor | [Adafruit AS7341, product 4698](https://www.adafruit.com/product/4698) | $18.95 |
-| 1 | NFC reader | PN532 at 13.56 MHz, breakout with an I²C mode and verified 3.3 V logic. [Library and hardware reference](https://github.com/adafruit/Adafruit-PN532). [Elechouse V4 price reference](https://www.elechouse.com/shop/), with exact installed variant to be confirmed. | $23.90 reference |
+| 1 | Spectral sensor | [Adafruit AS7341, product 4698](https://www.adafruit.com/product/4698) | $11.95 |
+| 1 | NFC reader | PN532 at 13.56 MHz, breakout with an I²C mode and verified 3.3 V logic. [Library and hardware reference](https://github.com/adafruit/Adafruit-PN532). [Elechouse V4 price reference](https://www.elechouse.com/shop/), with exact installed variant to be confirmed. | $4.95 reference |
 | 1 | Load cell | 2 kg bridge type, 13 × 13 × 75 mm, 10 mm screw spacing, specified input resistance 1115 Ω and nominal unloaded output resistance 1000 Ω | — |
 | 3 | Sensor cables | 4-pin JST SH STEMMA QT leads. Use a breakout or adapter that matches the actual pin order. [Adafruit cable examples](https://www.adafruit.com/product/4210) | — |
 | 1 | Panel-mount USB-C socket/extension | 10 mm mounting specification from the owner. For programming, provide a USB data path to the GUITION. | — |
