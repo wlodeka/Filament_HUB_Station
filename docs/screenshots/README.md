@@ -4,9 +4,6 @@ The LCD examples are owner-supplied captures from the development and acceptance
 
 ## GUITION
 
-
-
-
 <img width="480" height="320" alt="add_new_spool_01" src="https://github.com/user-attachments/assets/5e04e186-513d-4eea-b429-0559133b080b" />
 
 <img width="480" height="320" alt="add_new_spool_02" src="https://github.com/user-attachments/assets/9aeb4f1f-3326-42ad-a856-7c61a14ff7cf" />
