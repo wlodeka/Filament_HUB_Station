@@ -4,6 +4,8 @@ The LCD examples are owner-supplied captures from the development and acceptance
 
 ## GUITION
 
+
+
 ## WebPanel
 
 ![Dashboard with sample Spoolman and U1 data](web-dashboard.png)
