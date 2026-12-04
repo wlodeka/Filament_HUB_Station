@@ -16,6 +16,6 @@ Quantities describe the owner's GUITION build. Reference prices are vendor listi
 | 11 | Small screws | M2.5 × 8 mm, with 10 mm mentioned as an assembly option. Check depth before installation. | — |
 | As required | Enclosure and filament guides | Owner's modified enclosure. PETG or PLA+ 2.0, with quantity determined by the slicer. [Original SpoolmanScale model](https://makerworld.com/pl/models/2713675-spoolmanscale#profileId-3005075) | — |
 
-The two priced Adafruit boards total **$24.90**. The casing STEP/STL files are held pending documented permission to redistribute the remix.
+The casing STEP/STL files are held pending documented permission to redistribute the remix.
 
 See the [hardware guide](../docs/HARDWARE.md) for voltage, wiring and mechanical checks.
