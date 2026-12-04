@@ -20,7 +20,7 @@ The LCD examples are owner-supplied captures from the development and acceptance
 
 ![Dashboard with sample Spoolman and U1 data](web-dashboard.png)
 
-## Snapmaker U1 -- Spoolmaan
+## Snapmaker U1 -- Filament Manager -- Spoolmaan
 
 ![Snapmaker U1 touchscreen with four filament slots](u1-printer-display.png)
 
