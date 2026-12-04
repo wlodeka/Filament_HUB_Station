@@ -1,0 +1,9 @@
+.pio/
+.vscode/
+releases/
+**/__pycache__/
+*.bin
+*.elf
+*.map
+*.log
+sdkconfig.*
