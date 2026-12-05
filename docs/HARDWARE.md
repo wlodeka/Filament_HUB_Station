@@ -1,6 +1,6 @@
 # Hardware and wiring
 
-The release targets the GUITION JC3248W535. Verify the silkscreen and connector pinout of the actual board before applying power. The signal assignments below come from [the GUITION pin definitions](../src/hardware/pins.h) and [startup code](../src/app/app_boot.cpp). The owner's existing serial capture identified all three peripherals on the shared bus. No voltage or continuity measurement was made for this documentation review.
+The release targets the GUITION JC3248W535. Verify the silkscreen and connector pinout of the actual board before applying power. The signal assignments below come from [the GUITION pin definitions](../src/hardware/pins.h) and [startup code](../src/app/app_boot.cpp). The bus scan on the assembled station identified all three peripherals.
 
 ## External I²C
 
@@ -38,11 +38,12 @@ Connect four separate conductors. Identify them from the load cell's datasheet a
 | Touch SDA, SCL, interrupt | 4, 8, 3 |
 | Audio I²S BCLK, LRCLK, DATA | 42, 2, 41 |
 
-## Owner schematic review
+## Assembly checks
 
-- GPIO17/SDA, GPIO18/SCL and the three I²C addresses match the code and the previously recorded bus scan.
-- The bridge graphic does not unambiguously connect `A+` and `A−` to the two signal nodes. The terminal drawing also has overlapping lines. Use the four-net table above and check continuity before connecting power.
-- The drawing labels a nominal 3.3 V rail and shows 47 µF and 20 nF capacitors. The firmware cannot establish the installed values, regulator headroom or voltage and pull-up configuration of an unspecified PN532 module. Confirm the capacitor placement, electrolytic polarity and actual supplies against the assembly.
-- The drawing shows a power-only USB input. USB programming requires a data-capable connection to the GUITION USB interface. The actual panel feed, power wiring and connector order await physical confirmation.
+Use the wiring tables above and check all four load-cell connections before applying power. Confirm regulator headroom and the PN532 breakout's supply and pull-up configuration. Use a data-capable path to the GUITION USB interface for programming.
 
-The original illustration remains in the owner's materials. This table is the wiring reference for the release pending a revised drawing and physical photographs. [NAU7802 product and pin guidance](https://www.adafruit.com/product/4538) · [AS7341 pinouts](https://learn.adafruit.com/adafruit-as7341-10-channel-light-color-sensor-breakout/pinouts).
+[NAU7802 product and pin guidance](https://www.adafruit.com/product/4538) · [AS7341 pinouts](https://learn.adafruit.com/adafruit-as7341-10-channel-light-color-sensor-breakout/pinouts).
+
+## Mechanical assembly
+
+The [SpoolmanScale enclosure by FormFollowsFunction](https://makerworld.com/en/models/2713675-spoolmanscale) requires a dimensional adjustment at the load-cell mounting point for the beam in this build. The [AS7341 optical chamber](mechanical/optical_chamber/README.md) has its own STEP and STL files.

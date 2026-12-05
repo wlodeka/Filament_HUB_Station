@@ -33,4 +33,6 @@ Spoolman, SpoolLink, AFC-Lite and paxx12 firmware are external integrations, wit
 
 ## Mechanical files
 
-The enclosure remix is based on the [SpoolmanScale enclosure by FormFollowsFunction](https://makerworld.com/pl/models/2713675-spoolmanscale#profileId-3005075). The upstream project explicitly separates enclosure rights from its software license and identifies the model as MakerWorld Exclusive under Standard Digital File License – Community Use. The modified STEP/STL collection is withheld from this release pending written redistribution permission or confirmation of applicable terms.
+The main enclosure is based on the [SpoolmanScale enclosure by FormFollowsFunction](https://makerworld.com/en/models/2713675-spoolmanscale). The upstream project separates enclosure rights from its software license and identifies the model as MakerWorld Exclusive under Standard Digital File License – Community Use. The load-cell mounting requires a dimensional adjustment for this build.
+
+The [AS7341 optical chamber](docs/mechanical/optical_chamber/README.md) is a separate FHS PRO mechanical design. The firmware GPL-3.0-or-later grant applies to the firmware and WebPanel source.

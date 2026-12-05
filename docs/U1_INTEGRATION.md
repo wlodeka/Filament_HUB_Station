@@ -1,4 +1,40 @@
-# Snapmaker U1 integration
+# Snapmaker U1 and Spoolman Integration
+
+Filament HUB Station PRO connects the physical filament inventory with the digital inventory in Spoolman and the filament assignments used by Snapmaker U1.
+
+Actual remaining filament weight is measured independently of slicer consumption estimates. NFC identification allows the correct inventory record to be located without manually searching the database.
+
+With compatible paxx12 extended firmware, SpoolLink and AFC-Lite, FHS PRO can monitor the printer's four toolheads and assign recognized spools using an external NFC reader.
+
+Both original Snapmaker RFID tags and supported NTAG215 tags are supported in the documented assignment workflow.
+
+This makes filament management particularly convenient when using an external filament dryer or storage system.
+
+The following screenshots demonstrate the integration between FHS PRO, Spoolman and the Snapmaker U1 filament management interface.
+
+![The Snapmaker U1 touchscreen shows material and color for four slots.](../screenshot/integration_u1_spoolman/integration_01.png)
+
+The Snapmaker U1 touchscreen shows material and color for four slots.
+
+![The paxx12 Filament Manager shows the corresponding filament and spool records.](../screenshot/integration_u1_spoolman/integration_02.png)
+
+The paxx12 Filament Manager shows the corresponding filament and spool records.
+
+![The FHS PRO WebPanel shows mapping, RFID External and the Assign result.](../screenshot/integration_u1_spoolman/integration_03.png)
+
+The FHS PRO WebPanel shows mapping, RFID External and the Assign result.
+
+![Spoolman shows the linked spool and its remaining filament mass.](../screenshot/integration_u1_spoolman/integration_04.png)
+
+Spoolman shows the linked spool and its remaining filament mass.
+
+## Compatibility
+
+Standalone weighing, NFC, color analysis and Spoolman management do not require modified printer firmware.
+
+Full direct U1 integration requires compatible paxx12 extended firmware, SpoolLink, AFC-Lite and RFID External configuration.
+
+Special thanks to paxx12 for making this integration possible.
 
 ## Use the matching printer configuration
 
