@@ -158,7 +158,7 @@ The principal hardware components are:
 - 3D-printed enclosure and dedicated optical measurement chamber.
 
 Refer to the bill of materials, wiring diagram and hardware documentation for construction details.
-![FHS PRO Wiring Diagram](schematics/FHS_PRO_wiring_diagram.png)
+![FHS PRO Wiring Diagram](schematics/FHS_PRO_wiring_diagram.png).
 
 ## Mechanical construction
 
