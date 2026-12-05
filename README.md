@@ -230,6 +230,9 @@ FHS PRO is an independent community project and is not an official Snapmaker pro
 ## License
 
 Firmware and WebPanel source code are distributed under GNU GPL-3.0-or-later.
+The original FHS PRO AS7341 optical chamber
+(STL and STEP files) is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Third-party components and mechanical designs retain their applicable licenses.
 
