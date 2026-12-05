@@ -75,6 +75,8 @@ The station can also operate as an independent electronic scale.
   <img src="screenshot/main_page_readme/main_page_08.png" width="48%">
 </p>
 
+
+
 ![FHS PRO weighs a spool and displays remaining filament mass](photo/measurement_05.jpg)
 
 ## Spectral filament color analysis
