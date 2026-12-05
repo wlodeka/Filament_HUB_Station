@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="1680" height="1150" viewBox="0 0 1680 1150"
+     role="img" aria-labelledby="diagram-title diagram-description" xml:lang="en">
+  <title id="diagram-title">Filament HUB Station PRO — Wiring diagram</title>
+  <desc id="diagram-description">A 5 V USB-C supply powers the GUITION JC3248W535. Its 100 kHz external I²C bus uses GPIO17 for SDA and GPIO18 for SCL. PN532 at 0x24, Adafruit AS7341 at 0x39, and Adafruit NAU7802 at 0x2A share the bus and ground. The two Adafruit boards use 3.3 V. PN532 supply depends on the exact breakout. 47 µF and 20 nF capacitors are wired in parallel between NAU7802 VIN and GND. Four separate conductors connect the load cell. A two-wire speaker connects across the NS4168 amplifier outputs on P6.</desc>
+  <g id="page" inkscape:groupmode="layer" inkscape:label="Background and headings">
+    <rect x="0" y="0" width="1680" height="1150" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.5"/>
+    <text x="56" y="70" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="47" font-weight="700" letter-spacing="0" fill="#182744">Filament HUB Station PRO</text>
+    <text x="58" y="112" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#4C5C73">Wiring diagram</text>
+    <text x="1099" y="64" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="23" font-weight="700" letter-spacing="0" fill="#182744">GUITION JC3248W535</text>
+    <text x="1099" y="92" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="18" font-weight="400" letter-spacing="0" fill="#4C5C73">External I²C1 · 100 kHz · 7-bit addresses</text>
+    <path d="M1100 115h23" fill="none" stroke="#C23542" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1133" y="121" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">5 V</text>
+    <path d="M1180 115h23" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1213" y="121" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">3.3 V</text>
+    <path d="M1280 115h23" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1313" y="121" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">GND</text>
+    <path d="M1370 115h23" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1403" y="121" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">SDA</text>
+    <path d="M1454 115h23" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1487" y="121" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">SCL</text>
+    <path d="M56 137H1624" fill="none" stroke="#C8D3E1" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="device-blocks" inkscape:groupmode="layer" inkscape:label="Device and connector outlines">
+    <rect x="56" y="160" width="402" height="74" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <rect x="56" y="280" width="402" height="449" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <rect x="75" y="374" width="365" height="186" rx="10" fill="#F1F6FC" stroke="#D6E1EE" stroke-width="1.5"/>
+    <rect x="75" y="585" width="365" height="116" rx="10" fill="#F4F0FB" stroke="#DED2EF" stroke-width="1.5"/>
+    <rect x="56" y="798" width="402" height="130" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <rect x="748" y="160" width="372" height="180" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <path d="M766 217H1102" fill="none" stroke="#C8D3E1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="748" y="362" width="372" height="174" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <path d="M766 419H1102" fill="none" stroke="#C8D3E1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="748" y="558" width="372" height="227" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <path d="M766 615H1102" fill="none" stroke="#C8D3E1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="1395" y="558" width="229" height="227" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <path d="M1413 615H1606" fill="none" stroke="#C8D3E1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="748" y="806" width="372" height="122" rx="14" fill="#FFFFFF" stroke="#C8D3E1" stroke-width="1.5"/>
+    <rect x="1180" y="160" width="444" height="213" rx="12" fill="#F1F6FC" stroke="#D6E1EE" stroke-width="1.5"/>
+  </g>
+  <g id="i2c-wiring" inkscape:groupmode="layer" inkscape:label="Shared I²C and module supplies">
+    <path d="M510 235V909" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M458 423H510" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="510" cy="423" r="5" fill="#29364A"/>
+    <circle cx="458" cy="423" r="5" fill="#FFFFFF" stroke="#29364A" stroke-width="2.5"/>
+    <path d="M510 235H748" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="748" cy="235" r="5" fill="#FFFFFF" stroke="#29364A" stroke-width="2.5"/>
+    <path d="M510 434H546" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M558 434H588" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M600 434H630" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M642 434H748" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="510" cy="434" r="5" fill="#29364A"/>
+    <circle cx="748" cy="434" r="5" fill="#FFFFFF" stroke="#29364A" stroke-width="2.5"/>
+    <path d="M510 638H546" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M558 638H588" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M600 638H630" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M642 638H748" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="510" cy="638" r="5" fill="#29364A"/>
+    <circle cx="748" cy="638" r="5" fill="#FFFFFF" stroke="#29364A" stroke-width="2.5"/>
+    <path d="M510 909H1019" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M552 260V854" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M458 459H504" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M516 459H552" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="552" cy="459" r="5" fill="#AD5909"/>
+    <circle cx="458" cy="459" r="5" fill="#FFFFFF" stroke="#AD5909" stroke-width="2.5"/>
+    <path d="M552 260H748" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6"/>
+    <circle cx="748" cy="260" r="5" fill="#FFFFFF" stroke="#AD5909" stroke-width="2.5"/>
+    <path d="M552 459H588" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M600 459H630" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M642 459H748" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="552" cy="459" r="5" fill="#AD5909"/>
+    <circle cx="748" cy="459" r="5" fill="#FFFFFF" stroke="#AD5909" stroke-width="2.5"/>
+    <path d="M552 673H588" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M600 673H630" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M642 673H748" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="552" cy="673" r="5" fill="#AD5909"/>
+    <circle cx="748" cy="673" r="5" fill="#FFFFFF" stroke="#AD5909" stroke-width="2.5"/>
+    <path d="M552 854H1019" fill="none" stroke="#AD5909" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M594 285V708" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M458 495H504" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M516 495H546" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M558 495H594" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="594" cy="495" r="5" fill="#1364BA"/>
+    <circle cx="458" cy="495" r="5" fill="#FFFFFF" stroke="#1364BA" stroke-width="2.5"/>
+    <path d="M594 285H748" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="748" cy="285" r="5" fill="#FFFFFF" stroke="#1364BA" stroke-width="2.5"/>
+    <path d="M594 484H630" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M642 484H748" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="594" cy="484" r="5" fill="#1364BA"/>
+    <circle cx="748" cy="484" r="5" fill="#FFFFFF" stroke="#1364BA" stroke-width="2.5"/>
+    <path d="M594 708H630" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M642 708H748" fill="none" stroke="#1364BA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="748" cy="708" r="5" fill="#FFFFFF" stroke="#1364BA" stroke-width="2.5"/>
+    <path d="M636 310V743" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M458 531H504" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M516 531H546" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M558 531H588" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M600 531H636" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="636" cy="531" r="5" fill="#16806B"/>
+    <circle cx="458" cy="531" r="5" fill="#FFFFFF" stroke="#16806B" stroke-width="2.5"/>
+    <path d="M636 310H748" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="748" cy="310" r="5" fill="#FFFFFF" stroke="#16806B" stroke-width="2.5"/>
+    <path d="M636 509H748" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="636" cy="509" r="5" fill="#16806B"/>
+    <circle cx="748" cy="509" r="5" fill="#FFFFFF" stroke="#16806B" stroke-width="2.5"/>
+    <path d="M636 743H748" fill="none" stroke="#16806B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="748" cy="743" r="5" fill="#FFFFFF" stroke="#16806B" stroke-width="2.5"/>
+  </g>
+  <g id="usb-and-speaker" inkscape:groupmode="layer" inkscape:label="USB-C power and speaker wiring">
+    <path d="M111 234V280" fill="none" stroke="#C23542" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="111" cy="234" r="5" fill="#FFFFFF" stroke="#C23542" stroke-width="2.5"/>
+    <circle cx="111" cy="280" r="5" fill="#FFFFFF" stroke="#C23542" stroke-width="2.5"/>
+    <path d="M151 234V280" fill="none" stroke="#29364A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="151" cy="234" r="5" fill="#FFFFFF" stroke="#29364A" stroke-width="2.5"/>
+    <circle cx="151" cy="280" r="5" fill="#FFFFFF" stroke="#29364A" stroke-width="2.5"/>
+    <path d="M132 729V798" fill="none" stroke="#764FAB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="132" cy="729" r="5" fill="#FFFFFF" stroke="#764FAB" stroke-width="2.5"/>
+    <circle cx="132" cy="798" r="5" fill="#FFFFFF" stroke="#764FAB" stroke-width="2.5"/>
+    <path d="M212 729V798" fill="none" stroke="#764FAB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="212" cy="729" r="5" fill="#FFFFFF" stroke="#764FAB" stroke-width="2.5"/>
+    <circle cx="212" cy="798" r="5" fill="#FFFFFF" stroke="#764FAB" stroke-width="2.5"/>
+    <path d="M132 798V832H151V851 M212 798V832H193V851" fill="none" stroke="#764FAB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M151 851H193V866L207 887H137L151 866Z" fill="#F4F0FB" stroke="#764FAB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="bridge-and-capacitors" inkscape:groupmode="layer" inkscape:label="Load-cell conductors and NAU7802 capacitors">
+    <path d="M1120 638H1395" fill="none" stroke="#BA303A" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1120" cy="638" r="5" fill="#FFFFFF" stroke="#BA303A" stroke-width="2.5"/>
+    <circle cx="1395" cy="638" r="5" fill="#FFFFFF" stroke="#BA303A" stroke-width="2.5"/>
+    <path d="M1120 673H1395" fill="none" stroke="#19212A" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1120" cy="673" r="5" fill="#FFFFFF" stroke="#19212A" stroke-width="2.5"/>
+    <circle cx="1395" cy="673" r="5" fill="#FFFFFF" stroke="#19212A" stroke-width="2.5"/>
+    <path d="M1120 708H1395" fill="none" stroke="#6B798D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M1120 708H1395" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1120" cy="708" r="5" fill="#FFFFFF" stroke="#6B798D" stroke-width="2.5"/>
+    <circle cx="1395" cy="708" r="5" fill="#FFFFFF" stroke="#6B798D" stroke-width="2.5"/>
+    <path d="M1120 743H1395" fill="none" stroke="#13824E" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1120" cy="743" r="5" fill="#FFFFFF" stroke="#13824E" stroke-width="2.5"/>
+    <circle cx="1395" cy="743" r="5" fill="#FFFFFF" stroke="#13824E" stroke-width="2.5"/>
+    <path d="M890 854V874" fill="none" stroke="#AD5909" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M878 874H902 M878 886H902" fill="none" stroke="#29364A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M890 886V909" fill="none" stroke="#29364A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="890" cy="854" r="4.1" fill="#AD5909"/>
+    <circle cx="890" cy="909" r="4.1" fill="#29364A"/>
+    <path d="M1019 854V874" fill="none" stroke="#AD5909" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M1007 874H1031 M1007 886H1031" fill="none" stroke="#29364A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M1019 886V909" fill="none" stroke="#29364A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1019" cy="854" r="4.1" fill="#AD5909"/>
+    <circle cx="1019" cy="909" r="4.1" fill="#29364A"/>
+  </g>
+  <g id="device-labels" inkscape:groupmode="layer" inkscape:label="Editable device and wire labels">
+    <text x="80" y="193" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="23" font-weight="700" letter-spacing="0" fill="#182744">External USB-C supply</text>
+    <text x="80" y="217" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#4C5C73">Regulated 5 V</text>
+    <text x="172" y="261" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">USB-C cable · 5 V VBUS + GND</text>
+    <text x="80" y="311" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">USB1 · board USB-C input</text>
+    <text x="80" y="348" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="28" font-weight="700" letter-spacing="0" fill="#182744">GUITION JC3248W535</text>
+    <text x="91" y="401" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="19" font-weight="700" letter-spacing="0" fill="#182744">P3 or P4 · external I²C</text>
+    <text x="92" y="429" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Pin 1</text>
+    <text x="426" y="429" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#29364A">GND</text>
+    <text x="92" y="465" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Pin 2</text>
+    <text x="426" y="465" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#AD5909">3.3 V OUT</text>
+    <text x="92" y="501" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Pin 3</text>
+    <text x="426" y="501" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#1364BA">GPIO17 / SDA</text>
+    <text x="92" y="537" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Pin 4</text>
+    <text x="426" y="537" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#16806B">GPIO18 / SCL</text>
+    <text x="91" y="607" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="20" font-weight="700" letter-spacing="0" fill="#182744">Onboard NS4168 amplifier</text>
+    <text x="91" y="631" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">P6 · 2-pin differential speaker output</text>
+    <text x="132" y="658" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Pin 1</text>
+    <text x="212" y="658" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Pin 2</text>
+    <text x="132" y="681" text-anchor="middle" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#764FAB">VON</text>
+    <text x="212" y="681" text-anchor="middle" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#764FAB">VOP</text>
+    <path d="M132 694V729 M212 694V729" fill="none" stroke="#764FAB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="234" y="841" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="23" font-weight="700" letter-spacing="0" fill="#182744">Speaker</text>
+    <text x="234" y="867" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Across VON and VOP.</text>
+    <text x="234" y="889" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Keep both leads off GND.</text>
+    <text x="768" y="191" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="24" font-weight="700" letter-spacing="0" fill="#182744">PN532</text>
+    <text x="768" y="211" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">NFC reader · set breakout to I²C mode</text>
+    <text x="1100" y="192" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" letter-spacing="0" fill="#1364BA">0x24</text>
+    <text x="765" y="240.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#29364A">GND</text>
+    <text x="765" y="265.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#AD5909">VCC</text>
+    <text x="765" y="290.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#1364BA">SDA</text>
+    <text x="765" y="315.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#16806B">SCL</text>
+    <text x="768" y="393" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="24" font-weight="700" letter-spacing="0" fill="#182744">Adafruit AS7341</text>
+    <text x="768" y="413" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Spectral sensor · product 4698</text>
+    <text x="1100" y="394" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" letter-spacing="0" fill="#1364BA">0x39</text>
+    <text x="765" y="439.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#29364A">GND</text>
+    <text x="765" y="464.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#AD5909">VIN</text>
+    <text x="765" y="489.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#1364BA">SDA</text>
+    <text x="765" y="514.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#16806B">SCL</text>
+    <text x="768" y="589" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="24" font-weight="700" letter-spacing="0" fill="#182744">Adafruit NAU7802</text>
+    <text x="768" y="609" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Scale ADC · product 4538</text>
+    <text x="1100" y="590" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" letter-spacing="0" fill="#1364BA">0x2A</text>
+    <text x="765" y="643.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#29364A">GND</text>
+    <text x="765" y="678.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#AD5909">VIN</text>
+    <text x="765" y="713.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#1364BA">SDA</text>
+    <text x="765" y="748.5" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#16806B">SCL</text>
+    <text x="837" y="249" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">VCC at 3.3 V only if supported.</text>
+    <text x="837" y="274" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Verify the exact breakout.</text>
+    <text x="837" y="299" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Leave IRQ and reset open.</text>
+    <text x="850" y="463" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">VIN at 3.3 V</text>
+    <text x="850" y="677" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">VIN at 3.3 V</text>
+    <text x="1413" y="589" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="24" font-weight="700" letter-spacing="0" fill="#182744">2 kg load cell</text>
+    <text x="1413" y="609" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#4C5C73">Four-wire bridge</text>
+    <text x="1140" y="609" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">Build-specific wire colors</text>
+    <text x="1103" y="644" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">E+</text>
+    <text x="1412" y="644" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">E+</text>
+    <text x="1460" y="644" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#4C5C73">Excitation +</text>
+    <text x="1257.5" y="630" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="700" letter-spacing="0" fill="#BA303A">Red</text>
+    <text x="1103" y="679" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">E−</text>
+    <text x="1412" y="679" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">E−</text>
+    <text x="1460" y="679" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#4C5C73">Excitation −</text>
+    <text x="1257.5" y="665" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="700" letter-spacing="0" fill="#19212A">Black</text>
+    <text x="1103" y="714" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">A+</text>
+    <text x="1412" y="714" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">A+</text>
+    <text x="1460" y="714" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#4C5C73">Signal +</text>
+    <text x="1257.5" y="700" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="700" letter-spacing="0" fill="#29364A">White</text>
+    <text x="1103" y="749" text-anchor="end" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">A−</text>
+    <text x="1412" y="749" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">A−</text>
+    <text x="1460" y="749" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#4C5C73">Signal −</text>
+    <text x="1257.5" y="735" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="700" letter-spacing="0" fill="#13824E">Green</text>
+    <text x="764" y="831" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182744">NAU7802 supply bypass · fit close to VIN/GND</text>
+    <text x="764" y="879" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#AD5909">VIN</text>
+    <text x="764" y="900" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" letter-spacing="0" fill="#29364A">GND</text>
+    <text x="869" y="874" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#AD5909">+</text>
+    <text x="909" y="885" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="700" letter-spacing="0" fill="#182744">47 µF</text>
+    <text x="1037" y="885" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="700" letter-spacing="0" fill="#182744">20 nF</text>
+    <text x="1200" y="193" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="20" font-weight="700" letter-spacing="0" fill="#182744">Wiring symbols</text>
+    <path d="M1200 219H1232 M1216 210V219" fill="none" stroke="#29364A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1216" cy="219" r="4.5" fill="#29364A"/>
+    <text x="1245" y="224" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Dot marks a connection</text>
+    <path d="M1200 250H1210 M1222 250H1232" fill="none" stroke="#1364BA" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M1216 240V260" fill="none" stroke="#29364A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1245" y="255" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Gap marks an unconnected crossing</text>
+    <path d="M1200 281H1232" fill="none" stroke="#AD5909" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6"/>
+    <text x="1245" y="286" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Dashed feed requires PN532 VCC check</text>
+    <path d="M1200 303H1604" fill="none" stroke="#C8D3E1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1200" y="326" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">USB-C return and module grounds share board GND.</text>
+    <text x="1200" y="348" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Header pitch · P3 1.25 mm · P4 1.0 mm</text>
+  </g>
+  <g id="checks-and-references" inkscape:groupmode="layer" inkscape:label="Physical checks and source references">
+    <rect x="56" y="951" width="1568" height="151" rx="12" fill="#EEF3F9" stroke="#D3DFEC" stroke-width="1.5"/>
+    <text x="76" y="978" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="21" font-weight="700" letter-spacing="0" fill="#182744">Verify on the assembled unit before use</text>
+    <path d="M572 994V1083" fill="none" stroke="#C8D3E1" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M1086 994V1083" fill="none" stroke="#C8D3E1" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="76" y="1008" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">Connectors and power</text>
+    <text x="76" y="1031" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Match the board revision and pin 1 on P3/P4 and P6.</text>
+    <text x="76" y="1053" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Verify 5 V at USB-C through the actual cable or extension.</text>
+    <text x="76" y="1075" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Check 3.3 V and regulator headroom under full load.</text>
+    <text x="593" y="1008" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">I²C bus and PN532</text>
+    <text x="593" y="1031" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Confirm PN532 VCC rating, connector order and I²C mode.</text>
+    <text x="593" y="1053" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Check that SDA/SCL pull-ups go to 3.3 V on every module.</text>
+    <text x="593" y="1075" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Scan for 0x24, 0x2A and 0x39 after power-up.</text>
+    <text x="1107" y="1008" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="17" font-weight="700" letter-spacing="0" fill="#182744">Load cell, capacitors and speaker</text>
+    <text x="1107" y="1031" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Confirm the four lead functions using the cell data and a meter.</text>
+    <text x="1107" y="1053" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Verify both capacitor values and 47 µF polarity at VIN/GND.</text>
+    <text x="1107" y="1075" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4C5C73">Confirm the fitted amplifier and speaker impedance.</text>
+    <text x="56" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#4C5C73">References</text>
+    <a xlink:href="https://github.com/wlodeka/Filament_HUB_Station/blob/7c96594a6715edcb11db08d7822ad309b21513f8/docs/HARDWARE.md">
+    <text x="144" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="400" letter-spacing="0" fill="#215A95">FHS PRO hardware</text>
+    </a>
+    <a xlink:href="https://www.guition.com/icms/upload/fb081940d6fc11f09850077a33e1404f/FTPData/UEditor/file/2026121/1768961095054/JC3248W535%20Specifications-EN.pdf">
+    <text x="294" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="400" letter-spacing="0" fill="#215A95">GUITION specification</text>
+    </a>
+    <a xlink:href="https://done.land/components/microcontroller/families/esp/esp32/developmentboards/esp32-s3/guitionjc3248w535/#schematics">
+    <text x="475" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="400" letter-spacing="0" fill="#215A95">GUITION V1.0 schematics</text>
+    </a>
+    <a xlink:href="https://learn.adafruit.com/adafruit-nau7802-24-bit-adc-stemma-qt-qwiic/pinouts">
+    <text x="673" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="400" letter-spacing="0" fill="#215A95">NAU7802</text>
+    </a>
+    <a xlink:href="https://learn.adafruit.com/adafruit-as7341-10-channel-light-color-sensor-breakout/pinouts">
+    <text x="777" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="400" letter-spacing="0" fill="#215A95">AS7341</text>
+    </a>
+    <a xlink:href="https://www.nxp.com/docs/en/user-guide/141520.pdf#page=42">
+    <text x="872" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="400" letter-spacing="0" fill="#215A95">PN532</text>
+    </a>
+    <a xlink:href="https://pdf.data.kynix.com/r/datasheets/04aba3168248e67c38dd0a24fbd44cbd.pdf">
+    <text x="962" y="1128" text-anchor="start" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="400" letter-spacing="0" fill="#215A95">NS4168</text>
+    </a>
+    <text x="1624" y="1128" text-anchor="end" font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="700" letter-spacing="1.2" fill="#4C5C73">@Wlodeka</text>
+  </g>
+</svg>
