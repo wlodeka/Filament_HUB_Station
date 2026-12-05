@@ -95,7 +95,11 @@ Color measurement is also available independently of NFC identification and weig
 
 FHS PRO is designed for practical filament identification and inventory management, rather than laboratory-grade colorimetry. Gloss, translucency, material properties and optical geometry can affect the result.
 
-![GUITION Color Analyzer shows the measured swatch and eight spectral channels](screenshot/main_page_readme/main_page_04.png)
+<p align="center">
+  <img src="screenshot/main_page_readme/main_page_04.png" width="48%">
+  <img src="screenshot/main_page_readme/main_page_06.png" width="48%">
+</p>
+
 
 ![Filament sample measured on the assembled station](photo/measurement_06.jpg)
 
