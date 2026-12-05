@@ -14,7 +14,7 @@ Quantities describe the GUITION build. Prices are reference figures for this bui
 | 2 | Countersunk screws | M4 × 15 mm | $0.5 |
 | 2 | Socket-head screws | M4 × 25 mm | $0.5 |
 | 11 | Small screws | M2.5 × 8 mm, with 10 mm mentioned as an assembly option. Check depth before installation. | $0.5 |
-| As required | Enclosure and filament guides | PETG or PLA+ 2.0, with quantity determined by the slicer. [Original SpoolmanScale model by FormFollowsFunction](https://makerworld.com/en/models/2713675-spoolmanscale). Adjust the load-cell mounting dimensions for the beam listed above. | $ ? |
+| As required | Enclosure and filament guides | PETG or PLA+ 2.0, with quantity determined by the slicer. [Original SpoolmanScale model by FormFollowsFunction](https://makerworld.com/en/models/2713675-spoolmanscale). Adjust the load-cell mounting dimensions for the beam listed above. | Depends on filament used |
 
 [AS7341 optical chamber files](../docs/mechanical/optical_chamber/README.md)
 
