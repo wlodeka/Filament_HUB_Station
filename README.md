@@ -220,7 +220,7 @@ The project builds on its original weighing, NFC and inventory management founda
 
 Special thanks to Niko11111 for making SpoolmanScale available to the community.
 
-Special thanks to paxx12 for his extended Snapmaker U1 firmware. Its Spoolman integration and AFC-Lite capabilities made the advanced printer integration of Filament HUB Station PRO possible.
+Special thanks to [paxx12](https://github.com/paxx12) for his outstanding work on the [Snapmaker U1 Extended Firmware](https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware).. Its Spoolman integration and AFC-Lite capabilities made the advanced printer integration of Filament HUB Station PRO possible.
 
 Thanks also to FormFollowsFunction for the original enclosure design.
 
