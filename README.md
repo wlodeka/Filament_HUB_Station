@@ -16,9 +16,12 @@ With compatible paxx12 extended firmware, the same spool can also be assigned di
 
 The station combines dedicated hardware, a 3.5-inch touchscreen and a responsive WebPanel in a single, practical filament management solution.
 
-![FHS PRO with a spool on the weighing platform](photo/measurement_02.jpg)
-
 ![Assembled FHS PRO with touchscreen, weighing platform and optical chamber](photo/device_fhs_04.jpg)
+
+<p align="center">
+  <img src="screenshot/main_page_readme/main_page_03.png" width="48%">
+  <img src="screenshot/main_page_readme/main_page_01.png" width="48%">
+</p>
 
 ![GUITION shows the four Snapmaker U1 toolheads](screenshot/main_page_readme/main_page_01.png)
 
