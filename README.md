@@ -203,6 +203,7 @@ The station is accessible through its touchscreen and local WebPanel at `http://
 - [Bill of materials](BOM/README.md)
 - [Hardware and wiring](docs/HARDWARE.md)
 - [Firmware installation](docs/INSTALLATION.md)
+- [Build from source](docs/BUILD.md)
 - [Touchscreen operating guide](docs/DEVICE.md)
 - [Registering a spool on the touchscreen](docs/DEVICE_ADD_NEW_SPOOL.md)
 - [WebPanel operating guide](docs/WEB_PANEL.md)
