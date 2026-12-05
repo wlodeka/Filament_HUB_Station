@@ -70,7 +70,10 @@ The user can update the inventory directly without manually searching for the sp
 
 The station can also operate as an independent electronic scale.
 
-![GUITION shows measured and stored filament weight](screenshot/main_page_readme/main_page_03.png)
+<p align="center">
+  <img src="screenshot/main_page_readme/main_page_03.png" width="48%">
+  <img src="screenshot/main_page_readme/main_page_08.png" width="48%">
+</p>
 
 ![FHS PRO weighs a spool and displays remaining filament mass](photo/measurement_05.jpg)
 
