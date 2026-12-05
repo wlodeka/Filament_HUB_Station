@@ -23,8 +23,6 @@ The station combines dedicated hardware, a 3.5-inch touchscreen and a responsive
   <img src="screenshot/main_page_readme/main_page_01.png" width="48%">
 </p>
 
-![GUITION shows the four Snapmaker U1 toolheads](screenshot/main_page_readme/main_page_01.png)
-
 ![WebPanel Dashboard with the scale, the current spool and U1](screenshot/main_page_readme/main_page_02.png)
 
 ## Why measure actual filament weight?
