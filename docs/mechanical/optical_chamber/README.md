@@ -13,6 +13,7 @@ The original FHS PRO AS7341 optical chamber
 
 Copyright (c) 2026 wlodeka.
 
+---------------------
 The main enclosure is the [SpoolmanScale model by FormFollowsFunction](https://makerworld.com/en/models/2713675-spoolmanscale). Adjust the mounting dimensions to suit the load cell in the FHS PRO build.
 
 See [optical calibration](../../CALIBRATION.md) after assembling the chamber.
