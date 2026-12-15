@@ -1,6 +1,6 @@
 # Build from source
 
-Check out tag `v1.1.0`. This is the corresponding firmware source snapshot for the release, with the original source layout and build scripts.
+Check out tag `v1.1.1`. This is the corresponding firmware source snapshot for the release, with the original source layout and build scripts.
 
 Install Python and [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html). Use a separate PlatformIO core directory if you have a custom-built ESP32-S3 SDK for a different board. From the repository root run:
 

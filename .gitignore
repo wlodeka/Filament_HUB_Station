@@ -7,3 +7,7 @@ releases/
 *.map
 *.log
 sdkconfig.*
+stock-bridge/.env
+stock-bridge/*.tar
+stock-bridge/*.db*
+stock-bridge/*.sqlite*

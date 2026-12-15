@@ -1,5 +1,15 @@
 # Filament HUB Station PRO
 
+**STOCK FIRMWARE SUPPORTED** · **PAXX12 EXTENDED FIRMWARE SUPPORTED**
+
+### One device. One firmware. Two integration modes.
+
+Full Spoolman integration with both original Snapmaker U1 firmware and PAXX12 extended firmware.
+
+**Keep your original U1 firmware.** STOCK uses a small Docker service on your server. PAXX12 connects directly.
+
+[Compatibility](#firmware-compatibility) · [Setup in English](stock-bridge/README.md) · [Instalacja po polsku](stock-bridge/INSTALACJA_PL.md)
+
 **Smart filament management, real-world weighing, NFC identification and spectral color analysis — integrated with Spoolman and Snapmaker U1.**
 
 ## What is Filament HUB Station PRO?
@@ -12,7 +22,7 @@ FHS PRO brings these tasks together in one compact device.
 
 Place a spool on the scale, let the station identify its NFC tag, check its actual remaining filament weight, measure its color if necessary, and update the corresponding record in Spoolman.
 
-With compatible paxx12 extended firmware, the same spool can also be assigned directly to one of the four Snapmaker U1 toolheads.
+Assign a spool to any of the four U1 toolheads by NFC or by its Spoolman ID, even while the spool stays in a dryer.
 
 The station combines dedicated hardware, a 3.5-inch touchscreen and a responsive WebPanel in a single, practical filament management solution.
 
@@ -53,7 +63,7 @@ This makes it easier to select suitable spools, check whether enough material is
 - Basic and advanced HSV color correction.
 - Manual RGB/HEX color editing.
 - Assignment of measured colors to existing inventory records.
-- Four-toolhead Snapmaker U1 monitoring and spool assignment with compatible paxx12 firmware.
+- Four-toolhead Snapmaker U1 monitoring and spool assignment with STOCK or PAXX12 firmware.
 - Responsive WebPanel and local touchscreen interface.
 - English and Polish language support.
 - Configuration backup and restore, diagnostics and Wi-Fi firmware updates.
@@ -117,28 +127,24 @@ The complete registration workflow is available in the touchscreen interface and
 
 ## Snapmaker U1 integration
 
-FHS PRO has been developed and tested with a physical Snapmaker U1 printer running compatible paxx12 extended firmware.
-
-The integration uses Moonraker, SpoolLink and AFC-Lite to display the filament assigned to each of the four toolheads, including spool identity, color, remaining weight and active tool information.
-
-Using RFID External mode, a spool recognized by the FHS PRO external NFC reader can be assigned to the selected U1 toolhead.
-
-Both original Snapmaker four-byte RFID identifiers and supported seven-byte NTAG215 identifiers have dedicated support in the assignment workflow.
-
-This is particularly useful when filament is supplied from an external dryer or storage system instead of using the printer's internal RFID readers.
+Choose the mode that matches the printer. Stock Bridge tracks filament usage on original U1 firmware. On PAXX12 the native integration handles consumption and the bridge automatically suspends its own accounting. Both modes were tested on a physical U1.
 
 ### Firmware compatibility
 
-| Function | Factory U1 firmware | Compatible paxx12 firmware |
-|---|---|---|
-| Standalone filament weighing | Yes | Yes |
-| External NFC identification | Yes | Yes |
-| Spectral color analysis | Yes | Yes |
-| Spoolman inventory management | Yes | Yes |
-| Direct U1 monitoring and tool mapping | No | Yes |
-| External NFC-based spool assignment | No | Yes |
+| Feature | STOCK | PAXX12 |
+|---|:---:|:---:|
+| Spoolman integration | Yes | Yes |
+| External RFID reader | Yes | Yes |
+| Spool weighing | Yes | Yes |
+| Remaining weight correction | Yes | Yes |
+| Color Analyzer | Yes | Yes |
+| NFC spool assignment | Yes | Yes |
+| Manual assignment by Spoolman ID | Yes | Yes |
+| Automatic filament consumption tracking | Yes | Yes |
+| Touchscreen and WebPanel | Yes | Yes |
+| Stock Bridge required | Yes | No |
 
-FHS PRO can operate as a standalone filament workstation regardless of printer firmware. Full direct Snapmaker U1 integration requires compatible paxx12 extended firmware and the appropriate SpoolLink, AFC-Lite and RFID External configuration.
+You can also use the workstation independently of the printer. See the [U1 guide](docs/U1_INTEGRATION.md) for tag settings, examples and screenshots.
 
 ![WebPanel shows Snapmaker U1 status and filament assignments](screenshot/main_page_readme/main_page_05.png)
 
@@ -196,7 +202,7 @@ The project includes firmware installation files, a bill of materials, wiring do
 
 The station is accessible through its touchscreen and local WebPanel at `http://fhs-pro.local`.
 
-[Download FHS PRO v1.1.0 STABLE](https://github.com/wlodeka/Filament_HUB_Station/releases/tag/v1.1.0)
+[Download FHS PRO v1.1.1 STABLE](https://github.com/wlodeka/Filament_HUB_Station/releases/tag/v1.1.1)
 
 ## Project documentation
 

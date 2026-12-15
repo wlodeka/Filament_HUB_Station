@@ -18,7 +18,7 @@ The display shows the actual remaining filament weight, the inventory value and 
 
 Monitor all four toolheads, their assigned filaments, remaining quantities and the active toolhead.
 
-With compatible paxx12 firmware, a recognized spool can be assigned directly from the external NFC reader to the selected U1 toolhead while the printer is idle.
+In STOCK or PAXX12, choose a head and use **ID** or scan a linked tag and tap **Assign**. See [U1 setup](U1_INTEGRATION.md).
 
 ![Four U1 toolheads on the touchscreen](../screenshot/device/snapmaker_u1_02.png)
 

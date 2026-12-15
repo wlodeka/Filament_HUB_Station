@@ -15,8 +15,8 @@ constexpr char detectPath[] = "/printer/filament_detect/set";
 
 inline bool readyForAssign(const Snapshot& s, uint32_t now) {
   return s.hasData && now - s.updatedAt <= assignFreshMs &&
-         strcmp(s.klippy, "ready") == 0 && strcmp(s.state, "standby") == 0 &&
-         s.idle && s.sdIdle && s.notPaused && s.mappingComplete && s.afcAgrees;
+         strcmp(s.klippy, "ready") == 0 && *s.state && strcmp(s.state, "error") != 0 &&
+         s.mappingComplete && s.afcAgrees;
 }
 
 inline bool canUseChannel(const Snapshot& s, int channel, int id) {

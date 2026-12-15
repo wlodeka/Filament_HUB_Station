@@ -1844,7 +1844,7 @@ const char* const STRINGS[][3] = {
     "Écrire le tag en %s et le lier à la bobine ?" },  // STR_REMOTE_LINK_Q_WRITE
   { "Tag beschreiben?", "Write tag?", "Écrire le tag ?" },  // STR_TW_ASK_TITLE
   { "Der Tag wird im Format %s beschrieben. Was jetzt darauf steht, geht verloren.",
-    "The tag is written as %s. Whatever is on it now is lost.",
+    "Writing in %s format will replace the data on this tag.",
     "Le tag sera écrit au format %s. Son contenu actuel sera perdu." },  // STR_TW_ASK_HINT
   { "Beschreiben",               "Write",                      "Écrire" },  // STR_TW_BTN_WRITE
   { "Nicht jetzt",               "Not now",                    "Pas maintenant" },  // STR_TW_BTN_SKIP
@@ -2667,7 +2667,7 @@ const char* const STRINGS[][3] = {
   { "unbekannt", "unknown", "inconnu" },  // STR_TV_FMT_UNKNOWN
   { "keins",     "none",    "aucun" },  // STR_TV_FMT_NONE
   { "Auf dem Tag steht nichts. Er kann beschrieben werden.",
-    "There is nothing on the tag. It can be written.",
+    "The NFC tag is empty. You can write filament data to it.",
     "Le tag est vide. Il peut être écrit." },  // STR_TV_BLANK_NOTE
   { "Kein Tag auf dem Leser. Leg einen auf, er erscheint hier sofort.",
     "No tag on the reader. Put one down and it shows up here right away.",

@@ -47,13 +47,18 @@ void checkGates() {
     blocked.*member = false;
     assert(!allowed(blocked, before, target, selected));
   }
-  for (const auto member : {&Snapshot::hasData, &Snapshot::idle, &Snapshot::sdIdle,
-                            &Snapshot::notPaused, &Snapshot::mappingComplete, &Snapshot::afcAgrees}) {
+  for (const auto member : {&Snapshot::hasData, &Snapshot::mappingComplete, &Snapshot::afcAgrees}) {
     auto blocked = before;
     blocked.*member = false;
     assert(!allowed(ready, blocked, target, selected));
   }
-  for (const char* state : {"printing", "paused", "complete", "error", ""}) {
+  for (const char* state : {"printing", "paused", "complete", "cancelled"}) {
+    auto active = before;
+    active.idle = active.sdIdle = active.notPaused = false;
+    snprintf(active.state, sizeof(active.state), "%s", state);
+    assert(allowed(ready, active, target, selected));
+  }
+  for (const char* state : {"error", ""}) {
     auto blocked = before;
     snprintf(blocked.state, sizeof(blocked.state), "%s", state);
     assert(!allowed(ready, blocked, target, selected));
@@ -108,7 +113,7 @@ void checkBackgroundRefresh() {
   assert(!ready(first, refreshAt, true, false, true));
   printer.inventory = Link::Online;
   snprintf(printer.state, sizeof(printer.state), "printing");
-  assert(!ready(first, refreshAt, true, false, true));
+  assert(ready(first, refreshAt, true, false, true));
   snprintf(printer.state, sizeof(printer.state), "standby");
 
   assert(!ready(second, refreshAt, true, false, true));

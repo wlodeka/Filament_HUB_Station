@@ -1,0 +1,21 @@
+services:
+  stock-bridge:
+    image: ghcr.io/wlodeka/fhs-stock-bridge:v1.1.1
+    environment:
+      U1_URL: "${U1_URL:?Set U1_URL}"
+      SPOOLMAN_URL: "${SPOOLMAN_URL:?Set SPOOLMAN_URL}"
+      FHS_CLIENT_IPS: "${FHS_CLIENT_IPS:?Set GUITION IP}"
+      FHS_SPOOLMAN_URL: "${FHS_SPOOLMAN_URL:-${SPOOLMAN_URL}}"
+      U1_API_KEY: "${U1_API_KEY:-}"
+      FHS_SETTLEMENT: "${FHS_SETTLEMENT:-auto}"
+    ports:
+      - "${FHS_LISTEN_IP:-0.0.0.0}:${FHS_HTTP_PORT:-8095}:8095"
+    volumes:
+      - stock-bridge-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+volumes:
+  stock-bridge-data:

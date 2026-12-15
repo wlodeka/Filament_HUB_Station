@@ -22,7 +22,7 @@ Spools & NFC shows the tag, spool and write controls.
 
 ## Snapmaker U1
 
-View the printer connection, operating state, AFC-Lite tool mapping and currently assigned filament records.
+Choose STOCK or PAXX12, view the four heads and confirm **Assign by ID**. See [U1 setup](U1_INTEGRATION.md).
 
 ## Color Analyzer
 

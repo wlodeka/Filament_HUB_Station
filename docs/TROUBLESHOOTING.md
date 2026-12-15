@@ -12,7 +12,7 @@ Use the device IP from the LCD if `fhs-pro.local` cannot be resolved. Check that
 | Scale drifts or refuses a write | Check the mechanical mounting, empty tare and calibration factor, live tag and weight, and stored empty-spool mass. Compare a known reference mass. |
 | NFC unreadable or unlinked | Check I²C mode, placement and backend connectivity. Inspect reader output before linking the intended inventory record. A recognized tag can still lack a unique eligible spool link. |
 | Color measurement unavailable | Check detector presence, closed chamber, valid empty/white/black references and the current optical profile. The raw diagnostic view reports the last session and channel levels. |
-| Assign unavailable | Follow the [U1 setup checks](U1_INTEGRATION.md) for current tag context, archived/duplicate links, RFID External, printer standby, AFC-Lite and E/T mapping. |
+| Assign unavailable | Check [mode and addresses](U1_INTEGRATION.md), the active spool and channel. For NFC check the unique tag link and, on PAXX12, RFID External. For ID check the preview and mapping. |
 
 ## OTA
 

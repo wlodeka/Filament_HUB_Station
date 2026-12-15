@@ -7,12 +7,15 @@
 
 #include "app_config.h"
 #include "app/app_state.h"
+#include "app/id_spool.h"
+#include "services/backend.h"
 #include "hardware/audio_feedback.h"
 #include "hardware/as7341.h"
 #include "ui/color_screen.h"
 #include "services/u1_service.h"
 #include "ui/navigation.h"
 #include "ui/spoolman_lookup.h"
+#include "ui/spool_id_pad.h"
 #include "ui/theme.h"
 #include "ui/ui_common.h"
 
@@ -26,7 +29,8 @@ struct Tile {
   lv_obj_t* detail;
   lv_obj_t* weight;
   lv_obj_t* assign;
-  char fullName[sizeof(U1::Channel::name)]{};
+  bool stock = false;
+  char fullName[sizeof(U1::Channel::name) + 10]{};
 };
 
 lv_obj_t* entry = nullptr;
@@ -113,6 +117,27 @@ lv_obj_t* button(lv_obj_t* parent, int x, int y, int w, int h, const char* title
   return obj;
 }
 
+// Only an explicit main-screen ID selection can use manual Assign.
+// A retained NFC lookup after tag removal must never become an ID selection.
+int selectedSpoolId() {
+  return idSpoolActive() && !tag_present && sm_found && !sm_archived &&
+         backendMode() == BACKEND_SPOOLMAN && sm_id > 0 ? sm_id : 0;
+}
+
+bool lcdAssignAllowed(int channel, int id) {
+  return id ? wifi_ok && U1::assignByIdAllowed(channel, id) : U1::assignAllowed(channel);
+}
+
+void assignFromLcd(int channel) {
+  const int id = selectedSpoolId();
+  if (id) {
+    if (lcdAssignAllowed(channel, id)) showSpoolIdPad(nullptr, channel, id);
+    else Audio::play(Audio::Event::Error);
+  } else if (!U1::requestAssign(channel)) {
+    Audio::play(Audio::Event::Error);
+  }
+}
+
 void build() {
   root = box(lv_scr_act(), 0, 0, 480, 320, UI_COL_GROUND, UI_COL_GROUND, 0);
   lv_obj_add_flag(root, LV_OBJ_FLAG_CLICKABLE);
@@ -164,6 +189,15 @@ void build() {
     tile.assign = button(tile.root, 109, 68, 116, 36, editionText("Assign"), false);
     lv_obj_set_ext_click_area(tile.assign, 2);
 #endif
+    lv_obj_set_width(tile.heading, 119);
+    lv_label_set_long_mode(tile.heading, LV_LABEL_LONG_SCROLL_CIRCULAR);
+    auto* byId = button(tile.root, 175, 2, 47, 27, "ID", true);
+    lv_obj_set_style_text_font(lv_obj_get_child(byId, 0), UI_FONT_SMALL, 0);
+    lv_obj_add_event_cb(byId, [](lv_event_t* event) {
+      auto* selected = static_cast<Tile*>(lv_event_get_user_data(event));
+      showSpoolIdPad(nullptr, selected - tiles);
+    }, LV_EVENT_CLICKED, &tile);
+    tile.stock = false;
     lv_obj_set_style_bg_opa(tile.assign, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(tile.assign, lv_color_hex(UI_COL_GROUND), 0);
     lv_obj_set_style_border_color(tile.assign, lv_color_hex(UI_COL_ON_ACCENT), LV_STATE_PRESSED);
@@ -171,7 +205,7 @@ void build() {
     lv_obj_set_style_text_font(lv_obj_get_child(tile.assign, 0), UI_FONT_SMALL, 0);
     lv_obj_add_event_cb(tile.assign, [](lv_event_t* event) {
       auto* selected = static_cast<Tile*>(lv_event_get_user_data(event));
-      if (!U1::requestAssign(selected - tiles)) Audio::play(Audio::Event::Error);
+      assignFromLcd(selected - tiles);
     }, LV_EVENT_CLICKED, &tile);
   }
 #ifdef FILAMENT_HUB_U1
@@ -213,10 +247,23 @@ void refresh() {
            editionText(U1::linkText(snap.printer)), editionText(U1::linkText(snap.inventory)),
            *snap.state ? editionText(snap.state) : "-", stale ? editionText("  (stale)") : "");
 #endif
+  if (U1::settings().stock)
+    snprintf(text, sizeof(text), "%s | %s | %s", editionText("U1 via Stock Bridge"),
+             editionText(U1::externalRfidStatus()), editionText(stale ? "U1 offline" : U1::linkText(snap.printer)));
+  else
+    snprintf(text, sizeof(text), "%s | %s | %s", editionText("U1 direct"),
+             editionText(stale ? "Offline" : U1::linkText(snap.printer)), *snap.state ? editionText(snap.state) : "-");
   put(status, text);
   for (int e = 0; e < U1::channelCount; ++e) {
     const auto& ch = snap.channel[e];
     auto& tile = tiles[e];
+    if (tile.stock != U1::settings().stock) {
+      tile.stock = U1::settings().stock;
+      const auto mode = tile.stock ? LV_LABEL_LONG_SCROLL_CIRCULAR : LV_LABEL_LONG_DOT;
+      lv_label_set_long_mode(tile.name, mode);
+      lv_label_set_long_mode(tile.detail, mode);
+      lv_obj_set_style_bg_opa(tile.swatch, LV_OPA_COVER, 0);
+    }
     const bool active = !stale && snap.active == e;
     char tools[12], id[12];
     U1::formatTools(ch.logicalMask, tools);
@@ -225,6 +272,10 @@ void refresh() {
     snprintf(text, sizeof(text), "E%d  %s  %s%s", e, tools, id, active ? editionText("  Active") : "");
     put(tile.heading, text);
     const char* fullName = *ch.name ? ch.name : (ch.spoolId == 0 ? editionText("Unassigned") : "-");
+    if (U1::settings().stock && *ch.color) {
+      snprintf(text, sizeof(text), "#%s  %s", ch.color, fullName);
+      fullName = text;
+    }
     if (strcmp(tile.fullName, fullName)) {
       snprintf(tile.fullName, sizeof tile.fullName, "%s", fullName);
       lv_label_set_text(tile.name, tile.fullName);
@@ -251,25 +302,32 @@ void refresh() {
   }
   char assignText[96];
   U1::assignStatus(assignText, true);
-  const auto spool = U1::candidate();
+  const int selectedId = selectedSpoolId();
+  auto spool = U1::candidate();
+  if (selectedId) {
+    spool.spoolId = selectedId;
+    snprintf(spool.name, sizeof(spool.name), "%s", sm_filament_name);
+  }
 #ifdef FILAMENT_HUB_U1
   bool ready = false;
   bool alreadyAssigned = false;
   for (int e = 0; e < U1::channelCount; ++e) {
-    ready |= U1::assignAllowed(e);
+    ready |= lcdAssignAllowed(e, selectedId);
     alreadyAssigned |= spool.spoolId > 0 && snap.channel[e].spoolId == spool.spoolId;
   }
 
   const char* nfcText = "NFC: Waiting for a spool";
-  const char* hint = "Scan a linked spool";
-  if (!nfc_ok) {
+  const char* hint = "Scan a linked spool or tap ID";
+  if (selectedId) {
+    hint = "Assign unavailable for this spool";
+  } else if (!nfc_ok) {
     nfcText = "NFC: Reader unavailable";
     hint = "Check the NFC reader";
   } else if (spool.spoolId) {
     hint = "Assign unavailable for this spool";
-  } else if (tag_present && !lookupPending() && sm_found) {
+  } else if (sm_found && !lookupPending()) {
     nfcText = "NFC: Spool recognized";
-    hint = "This tag cannot be used for Assign";
+    hint = U1::settings().stock ? "Scan this spool again to assign it" : "This tag cannot be used for Assign";
   } else if (tag_present && !lookupPending() && lookupUnknownIsCertain()) {
     nfcText = "NFC: Unknown tag";
     hint = "Link the spool in Filament Hub Station";
@@ -280,31 +338,33 @@ void refresh() {
 
   // Keep the service's outcome visible even after the tag has been lifted.
   // In particular, an uncertain result must remain apparent to the operator.
-  if (!*assignText || ready) {
-    if (snap.printer == U1::Link::Offline || snap.inventory == U1::Link::Offline) {
+  if (!*assignText || (ready && !U1::settings().stock)) {
+    if (stale) hint = "U1 offline";
+    else if (snap.printer == U1::Link::Offline || snap.inventory == U1::Link::Offline) {
       hint = snap.printer == U1::Link::Offline ? "U1 offline" : "Spoolman offline";
-    } else if (!stale && (strcmp(snap.state, "printing") == 0 || strcmp(snap.state, "paused") == 0)) {
-      hint = "Assign blocked during printing or pause";
     } else if (ready) hint = "Ready to assign";
     else if (alreadyAssigned && snap.hasData && !stale) hint = "Spool already assigned";
-    else if (spool.spoolId && !U1::settings().experimentalAssign) hint = "Assign disabled in Settings";
+    else if (spool.spoolId && !U1::settings().stock && !U1::settings().experimentalAssign) hint = "Assign disabled in Settings";
     snprintf(assignText, sizeof(assignText), "%s", editionText(hint));
   }
   lv_obj_set_style_text_color(assignment, lv_color_hex(ready ? UI_COL_GOOD : UI_COL_INK), 0);
   put(assignment, assignText);
-  if (spool.spoolId) snprintf(text, sizeof(text), editionText("NFC: #%d  %s"), spool.spoolId, spool.name);
+  if (selectedId) snprintf(text, sizeof(text), "ID #%d  %s", selectedId, spool.name);
+  else if (spool.spoolId) snprintf(text, sizeof(text), editionText("NFC: #%d  %s"), spool.spoolId, spool.name);
   else snprintf(text, sizeof(text), "%s", editionText(nfcText));
 #else
   put(assignment, editionText(assignText));
-  if (spool.spoolId) snprintf(text, sizeof(text), editionText("NFC candidate: #%d  %s"), spool.spoolId, spool.name);
+  if (selectedId) snprintf(text, sizeof(text), "ID #%d  %s", selectedId, spool.name);
+  else if (spool.spoolId) snprintf(text, sizeof(text), editionText("NFC candidate: #%d  %s"), spool.spoolId, spool.name);
   else snprintf(text, sizeof(text), editionText("NFC candidate: scan a spool linked through card_uids"));
 #endif
   put(candidate, text);
 }
 
 void refreshAssignButtons() {
+  const int id = selectedSpoolId();
   for (int e = 0; e < U1::channelCount; ++e)
-    updateAssignButton(tiles[e].assign, U1::assignAllowed(e));
+    updateAssignButton(tiles[e].assign, lcdAssignAllowed(e, id));
 }
 
 void show() {
@@ -402,6 +462,18 @@ void u1HideView() {
 void u1ViewTick() {
   if (!entry) return;
   const bool enabled = U1::settings().enabled;
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+  if (lbl_hdr_ip) {
+    const bool stock = U1::settings().stock;
+    const auto& snap = U1::snapshot();
+    const bool live = enabled && wifi_ok && !U1::stale(millis()) &&
+        (!stock || (snap.stockBridgeOnline && snap.stockPrinterOnline));
+    put(lbl_hdr_ip, stock ? "U1 BRIDGE" : "U1 DIRECT");
+    const auto ink = lv_color_hex(live ? UI_COL_GOOD : UI_COL_BAD);
+    if (lv_obj_get_style_text_color(lbl_hdr_ip, 0).full != ink.full)
+      lv_obj_set_style_text_color(lbl_hdr_ip, ink, 0);
+  }
+#endif
   if (enabled == lv_obj_has_flag(entry, LV_OBJ_FLAG_HIDDEN)) {
     setEntryVisible(enabled);
   }

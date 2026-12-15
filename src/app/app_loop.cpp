@@ -10,6 +10,7 @@
 #include <esp_heap_caps.h>
 
 #include "app_config.h"
+#include "edition_text.h"
 #include "bambu/bambu_catalog_sync.h"
 #include "services/dried_migrate.h"
 #include "services/drying_sync.h"
@@ -451,6 +452,11 @@ lv_obj_t *lbl_ok_ptr = nullptr;
 
 static unsigned long last_tag_seen_ms = 0;    // last NFC detection
 #ifdef FILAMENT_HUB_U1
+bool scaleRetainsSpool() {
+  return sm_found && sm_id > 0 && g_tag.uid_str[0] && !idSpoolActive() && !loc_left_pad &&
+         scaleHasCalibratedReading() && weightSaysSpoolStayed();
+}
+
 bool currentScaleTag() {
   return tag_present && nfc_ok && nfc_fast_polls == 0 && last_tag_seen_ms &&
          millis() - last_tag_seen_ms <= 2 * NFC_POLL_SLOW_MS && !idSpoolActive();
@@ -1290,7 +1296,11 @@ void appLoop() {
   const bool lifted_on_screen = lifted_shown && (sm_found || g_tag.uid_str[0]);
   statusClearSync(lifted_on_screen || idSpoolActive());
   if (lifted_shown &&
-      (millis() - last_tag_seen_ms > NO_TAG_CLEAR_MS || statusClearTaken())) {
+      (statusClearTaken() || (millis() - last_tag_seen_ms > NO_TAG_CLEAR_MS
+#ifdef FILAMENT_HUB_U1
+                             && !scaleRetainsSpool()
+#endif
+                             ))) {
     // clearTagDisplay() drops sm_id, so the note loses the spool it refers
     // to. Nothing is lost by forgetting it, the weight was written already.
     if (amsHasPending() && !isAmsAssignPopupOpen()) amsDropPending();
@@ -1323,10 +1333,17 @@ void appLoop() {
   // After 10s reset status line to "searching" (data stays visible!)
   if (g_tag_displayed && millis() - g_tag_shown_ms > 10000) {
     g_tag_displayed = false;
+#ifdef FILAMENT_HUB_U1
+    if (tag_present && sm_found) paintTagStatus();
+    else if (!scaleRetainsSpool() && !idSpoolActive()) {
+#endif
     lv_label_set_text(lbl_nfc_dot, LV_SYMBOL_BULLET);
     lv_obj_set_style_text_color(lbl_nfc_dot, lv_color_hex(UI_COL_WARN), 0);  // yellow
     lv_label_set_text(lbl_status, T(STR_WAIT_SCAN));
     lv_obj_set_style_text_color(lbl_status, lv_color_hex(UI_COL_WARN), 0);
+#ifdef FILAMENT_HUB_U1
+    }
+#endif
   }
 
   // The ADC can leave the bus while the device is running - a plug working
@@ -2289,6 +2306,8 @@ void appLoop() {
           // Same UID - show popup after delay if not dismissed
           // Auto-popup disabled - user uses the Link/Copy buttons in Zone 5
           (void)link_tag_first_seen_ms;
+          if (sm_found && !lookupPending() && !idSpoolActive())
+            U1::noteCandidate(uid_str, U1::AssignTagKind::Ntag, sm_id, sm_filament_name);
           paintTagStatus();
         }
 
@@ -2365,7 +2384,11 @@ void appLoop() {
             link_tag_first_seen_ms = 0;
             lv_label_set_text(lbl_nfc_dot, LV_SYMBOL_BULLET);
             lv_obj_set_style_text_color(lbl_nfc_dot, lv_color_hex(UI_COL_WARN), 0);
-            lv_label_set_text(lbl_status, T(STR_WAIT_SCAN));
+            const char* status = T(STR_WAIT_SCAN);
+#ifdef FILAMENT_HUB_U1
+            if (scaleRetainsSpool()) status = editionText("Spool on scale — NFC temporarily unavailable");
+#endif
+            lv_label_set_text(lbl_status, status);
             lv_obj_set_style_text_color(lbl_status, lv_color_hex(UI_COL_WARN), 0);
             // Auto location popup: if enabled, spool is linked, and not shown for this spool yet
             // Debounce: only trigger after 1500ms - avoids spurious remove during NTAG read
@@ -2459,7 +2482,7 @@ void appLoop() {
     // A lookup waiting for its inventory is a state of its own: no buttons
     // until the verdict is in, see updateLinkButton().
     // Nothing on screen at all is the fourth: "Spool by ID" in the left slot.
-    const int s = (tag_present && lookupPending()) ? 2
+    const int s = (tag_present && lookupPending() && !sm_found) ? 2
                 : (tag_present && !sm_found)       ? 1
                 : (!tag_present && !sm_found)      ? 3 : 0;
     if (s != link_bar_state) { link_bar_state = s; updateLinkButton(); }

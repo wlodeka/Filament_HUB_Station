@@ -583,8 +583,7 @@ static bool writeNdefJson(const char *json) {
   // The TLV header sits in the first page and is written last, after that
   // page has been blanked: a tag lifted mid-write then reads as empty, not
   // as a record whose length byte points into whatever the pages held
-  // before. The header and the last page are read back - the two that
-  // decide whether a reader sees a whole record.
+  // before. Read all written pages back, including the JSON payload.
   const uint8_t zero[4] = { 0, 0, 0, 0 };
   // Every page of the record, and the first one twice.
   progressBegin((uint16_t)(i / 4 + 1));
@@ -593,9 +592,8 @@ static bool writeNdefJson(const char *json) {
     if (!wrPage((uint8_t)(NTAG_FIRST_USER_PAGE + off / 4), buf + off)) return false;
   if (!wrPage(NTAG_FIRST_USER_PAGE, buf)) return false;
 
-  const int last_off = i - 4;
-  if (!rdPageIs(NTAG_FIRST_USER_PAGE, buf) ||
-      (last_off > 0 && !rdPageIs((uint8_t)(NTAG_FIRST_USER_PAGE + last_off / 4), buf + last_off))) {
+  for (int off = 0; off < i; off += 4) {
+    if (rdPageIs((uint8_t)(NTAG_FIRST_USER_PAGE + off / 4), buf + off)) continue;
     snprintf(write_err, sizeof(write_err),
              "Tag did not keep the record - hold it still and retry");
     write_code = TW_ERR_WRITE;
@@ -854,12 +852,13 @@ static bool tagDescribe(char *out, size_t out_len, TagInfo *ti) {
   if (json[0]) {
     snprintf(cached_raw, sizeof(cached_raw), "%s", json);
   }
-  if (p4[0] == 0x03 && !json[0]) return false;
+  const bool emptyNdef = p4[0] == 0x03 && p4[1] == 0 && p4[2] == 0xFE;
+  if (p4[0] == 0x03 && !emptyNdef && !json[0]) return false;
 
   // A page that will not read is not an empty page. Reporting blank here let
   // a badly seated tag look erased, and the result was cached as trusted.
-  bool blank = true;
-  for (int pg = 5; pg <= 8 && blank; pg++) {
+  bool blank = emptyNdef || !(p4[0] || p4[1] || p4[2] || p4[3]);
+  for (int pg = 5; !emptyNdef && pg <= 8 && blank; pg++) {
     uint8_t d[4] = {0};
     if (!nfcReadNtagPage(pg, d)) return false;
     for (int i = 0; i < 4; i++) if (d[i]) { blank = false; break; }
@@ -1167,7 +1166,11 @@ static void refreshCache(bool force = false) {
 
   const bool uid_changed = strcmp(last_uid, g_tag.uid_str) != 0;
   const bool changed = uid_changed || cache_dirty;
-  if (uid_changed) { unreadable = 0; cached_raw[0] = 0; }
+  if (uid_changed) {
+    unreadable = 0;
+    cached_raw[0] = cached_content[0] = 0;
+    memset(&cached_info, 0, sizeof(cached_info));
+  }
   if (!changed && cached_content[0]) return;
   // A blank NTAG, or one written by something this firmware does not know,
   // never yields a description. Returning only on content meant such a tag had

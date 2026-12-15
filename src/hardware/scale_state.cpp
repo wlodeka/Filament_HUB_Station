@@ -31,7 +31,7 @@ bool scaleIsCalibrated() {
 }
 
 bool scaleCanWriteSpool(int spoolId) {
-  return scaleHasCalibratedReading() && currentScaleTag() && sm_found &&
+  return scaleHasCalibratedReading() && (currentScaleTag() || scaleRetainsSpool()) && sm_found &&
          sm_id == spoolId && spoolId > 0 && !lookupPending() && sm_dup_count <= 1;
 }
 #endif

@@ -194,8 +194,12 @@ void buildUI() {
   // "NFC!" - and updateHeaderStatus() colours the border to match, so the
   // chip says the same thing it always said and can now also be pressed.
   btn_hdr_nfc = lv_btn_create(hdr);
-  lv_obj_set_width(btn_hdr_nfc, LV_SIZE_CONTENT);
-  lv_obj_set_height(btn_hdr_nfc, HDR_AMS_H);
+  #if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+  lv_obj_set_width(btn_hdr_nfc, 84);
+#else
+  lv_obj_set_width(btn_hdr_nfc, 48);
+#endif
+  lv_obj_set_height(btn_hdr_nfc, 26);
   lv_obj_set_style_pad_hor(btn_hdr_nfc, HDR_AMS_PAD_X, 0);
   lv_obj_set_style_pad_ver(btn_hdr_nfc, 0, 0);
   lv_obj_set_style_bg_color(btn_hdr_nfc, lv_color_hex(UI_COL_CHIP), 0);
@@ -213,7 +217,11 @@ void buildUI() {
   lbl_hdr_nfc = lv_label_create(btn_hdr_nfc);
   lv_label_set_text(lbl_hdr_nfc, "NFC");
   lv_obj_set_style_text_color(lbl_hdr_nfc, lv_color_hex(UI_COL_HDR_OFF), 0);
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+  lv_obj_set_style_text_font(lbl_hdr_nfc, &lv_font_montserrat_ext_16, 0);
+#else
   lv_obj_set_style_text_font(lbl_hdr_nfc, &lv_font_montserrat_ext_12, 0);
+#endif
   lv_obj_center(lbl_hdr_nfc);
 
   // Not built at all without a load cell, rather than built and hidden. The
@@ -281,6 +289,22 @@ void buildUI() {
   // something to report. Registering the parent costs nothing and keeps the
   // strip below every overlay screen for free.
   diagBannerInit(status_bar);
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+  // LVGL clips a child's extended hit area to the 26 px header. Continue
+  // the target down to y=43 only on the non-interactive status background.
+  lv_obj_add_flag(status_bar, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(status_bar, [](lv_event_t *e) {
+    if (lv_event_get_target(e) != lv_event_get_current_target(e) || !btn_hdr_nfc) return;
+    auto* input = lv_indev_get_act();
+    if (!input || lv_indev_get_type(input) != LV_INDEV_TYPE_POINTER) return;
+    lv_point_t p;
+    lv_indev_get_point(input, &p);
+    lv_area_t bounds;
+    lv_obj_get_coords(btn_hdr_nfc, &bounds);
+    if (p.y <= bounds.y2 + 18 && p.x >= bounds.x1 && p.x <= bounds.x2)
+      show_tag_view_pending = true;
+  }, LV_EVENT_CLICKED, nullptr);
+#endif
 
   lbl_nfc_dot = lv_label_create(status_bar);
   lv_label_set_text(lbl_nfc_dot, LV_SYMBOL_BULLET);

@@ -12,7 +12,118 @@
 #include "lang.h"
 #include "theme.h"
 #include "ui_common.h"
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+#include "edition_text.h"
+#include "services/u1_service.h"
+#endif
 
+
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+namespace {
+struct IntegrationForm {
+  U1::Settings original;
+  lv_obj_t* mode;
+  lv_obj_t* bridge;
+  lv_obj_t* enabled;
+  lv_obj_t* feedback;
+  lv_obj_t* keyboard;
+};
+
+void openIntegration() {
+  const auto& cfg = U1::settings();
+  auto* panel = lv_obj_create(scr_connection);
+  lv_obj_set_size(panel, 480, 320);
+  lv_obj_center(panel);
+  lv_obj_clear_flag(panel, LV_OBJ_FLAG_SCROLLABLE);
+  uiSignatureTile(panel, UI_COL_GROUND, UI_COL_RULE);
+  lv_obj_set_style_pad_all(panel, 0, 0);
+  buildSubHeader(panel, editionText("Snapmaker U1 configuration"), [](lv_event_t* e) {
+    lv_obj_del(lv_obj_get_parent(lv_event_get_target(e)));
+  });
+  auto* form = new IntegrationForm{};
+  form->original = cfg;
+  lv_obj_add_event_cb(panel, [](lv_event_t* e) {
+    if (lv_event_get_target(e) == lv_event_get_current_target(e))
+      delete static_cast<IntegrationForm*>(lv_event_get_user_data(e));
+  }, LV_EVENT_DELETE, form);
+  form->mode = lv_dropdown_create(panel);
+  lv_dropdown_set_options(form->mode, "PAXX12\nSTOCK");
+  lv_dropdown_set_selected(form->mode, cfg.stock ? 1 : 0);
+  lv_obj_set_pos(form->mode, 12, 49);
+  lv_obj_set_size(form->mode, 180, 39);
+
+  form->enabled = lv_switch_create(panel);
+  lv_obj_set_pos(form->enabled, 206, 54);
+  if (cfg.enabled) lv_obj_add_state(form->enabled, LV_STATE_CHECKED);
+  auto* label = lv_label_create(panel);
+  lv_label_set_text(label, editionText("Enable integration"));
+  lv_obj_set_pos(label, 263, 57);
+
+  form->bridge = lv_textarea_create(panel);
+  lv_textarea_set_one_line(form->bridge, true);
+  lv_textarea_set_max_length(form->bridge, U1::originSize - 1);
+  lv_textarea_set_placeholder_text(form->bridge, "http://server.local:8095");
+  lv_textarea_set_text(form->bridge, cfg.bridge);
+  lv_obj_set_pos(form->bridge, 12, 98);
+  lv_obj_set_size(form->bridge, 456, 43);
+  form->feedback = lv_label_create(panel);
+  lv_obj_set_width(form->feedback, 448);
+  lv_obj_set_pos(form->feedback, 12, 150);
+  lv_label_set_long_mode(form->feedback, LV_LABEL_LONG_WRAP);
+  lv_label_set_text(form->feedback, cfg.stock ? editionText(U1::externalRfidStatus()) :
+      (*cfg.origin ? cfg.origin : editionText("Set the Moonraker address in the WebPanel.")));
+
+  auto* save = lv_btn_create(panel);
+  uiSignatureTile(save, UI_COL_ACCENT_CHIP, UI_COL_RULE);
+  lv_obj_set_pos(save, 12, 206);
+  lv_obj_set_size(save, 170, 45);
+  auto* saveText = lv_label_create(save);
+  lv_label_set_text(saveText, editionText("Save"));
+  lv_obj_center(saveText);
+  form->keyboard = lv_keyboard_create(panel);
+  lv_obj_set_size(form->keyboard, 480, 166);
+  lv_obj_align(form->keyboard, LV_ALIGN_BOTTOM_MID, 0, 0);
+  lv_obj_add_flag(form->keyboard, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_event_cb(form->bridge, [](lv_event_t* e) {
+    auto* f = static_cast<IntegrationForm*>(lv_event_get_user_data(e));
+    lv_keyboard_set_textarea(f->keyboard, f->bridge);
+    lv_obj_clear_flag(f->keyboard, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(f->keyboard);
+  }, LV_EVENT_CLICKED, form);
+  lv_obj_add_event_cb(form->keyboard, [](lv_event_t* e) {
+    if (lv_event_get_code(e) == LV_EVENT_READY || lv_event_get_code(e) == LV_EVENT_CANCEL)
+      lv_obj_add_flag(lv_event_get_target(e), LV_OBJ_FLAG_HIDDEN);
+  }, LV_EVENT_ALL, nullptr);
+  lv_obj_add_event_cb(form->mode, [](lv_event_t* e) {
+    auto* f = static_cast<IntegrationForm*>(lv_event_get_user_data(e));
+    lv_obj_add_flag(f->keyboard, LV_OBJ_FLAG_HIDDEN);
+    if (lv_dropdown_get_selected(f->mode) == 1) {
+      lv_obj_clear_flag(f->bridge, LV_OBJ_FLAG_HIDDEN);
+      lv_label_set_text(f->feedback, editionText("Stock Bridge address"));
+    } else {
+      lv_obj_add_flag(f->bridge, LV_OBJ_FLAG_HIDDEN);
+      lv_label_set_text(f->feedback, *U1::settings().origin ? U1::settings().origin :
+                        editionText("Set the Moonraker address in the WebPanel."));
+    }
+  }, LV_EVENT_VALUE_CHANGED, form);
+  if (!cfg.stock) lv_obj_add_flag(form->bridge, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_event_cb(save, [](lv_event_t* e) {
+    auto* f = static_cast<IntegrationForm*>(lv_event_get_user_data(e));
+    const auto& current = U1::settings();
+    if (current.stock != f->original.stock || current.enabled != f->original.enabled ||
+        strcmp(current.bridge, f->original.bridge) || strcmp(current.origin, f->original.origin)) {
+      lv_label_set_text(f->feedback, editionText("Settings changed. Reopen this screen."));
+      return;
+    }
+    const bool saved = U1::saveIntegration(lv_obj_has_state(f->enabled, LV_STATE_CHECKED),
+        current.origin, current.experimentalAssign, lv_dropdown_get_selected(f->mode) == 1,
+        lv_textarea_get_text(f->bridge));
+    if (saved) f->original = current;
+    lv_label_set_text(f->feedback, editionText(saved ? "Settings saved." : "Could not save U1 settings."));
+  }, LV_EVENT_CLICKED, form);
+}
+} // namespace
+#endif
 
 void closeConnectionScreen() {
   if (scr_connection) { lv_obj_del(scr_connection); scr_connection = nullptr; }
@@ -71,7 +182,18 @@ void buildConnectionScreen() {
   }, LV_EVENT_CLICKED, NULL);
 
 #ifdef FILAMENT_HUB_U1
+#if defined(SPOOLMANSCALE_GUITION)
+  auto* integration = lv_btn_create(scr_connection);
+  lv_obj_set_pos(integration, HALF_X2, BTN_Y[0]);
+  lv_obj_set_size(integration, HALF_W, BTN_H);
+  uiSignatureTile(integration, UI_COL_ROW, UI_COL_RULE);
+  auto* label = lv_label_create(integration);
+  lv_label_set_text(label, "Snapmaker U1");
+  lv_obj_center(label);
+  lv_obj_add_event_cb(integration, [](lv_event_t*) { openIntegration(); }, LV_EVENT_CLICKED, nullptr);
+#else
   lv_obj_set_width(btn_wifi, BTN_W);
+#endif
 #else
   // Bluetooth. The subtitle is the master switch, so the state can be read
   // here without opening the screen.

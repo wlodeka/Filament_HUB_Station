@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!bridge.py
+!ledger.py
+!motion.py
+!Dockerfile

@@ -30,7 +30,7 @@ def copy_release_files(source, target, env):
     print(f"copy_release: version = {version}")
 
     if edition:
-        if not re.fullmatch(r"v\d+\.\d+\.\d+(?:-beta\.\d+)?", version):
+        if not re.fullmatch(r"v\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?", version):
             raise ValueError(f"Invalid Edition release version: {version}")
         release_dir = os.path.join(project_dir, "releases", profile, version)
         os.makedirs(release_dir, exist_ok=True)

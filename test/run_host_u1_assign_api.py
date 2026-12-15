@@ -21,17 +21,23 @@ def section(source, start, end):
 def main():
     arduino_json = Path(sys.argv[1]).resolve(strict=True)
     service = (ROOT / "src/services/u1_service.cpp").read_text(encoding="utf-8")
+    lcd = (ROOT / "src/ui/u1_view.cpp").read_text(encoding="utf-8")
     snapmaker = (ROOT / "src/snapmaker/snapmaker_scan.cpp").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="fhs-u1-assign-") as work:
         work = Path(work)
         fragments = {
+            "u1_assign_lcd.inc": section(lcd, "int selectedSpoolId()", "void build()"),
             "u1_assign_setup.inc": section(service, "constexpr uint32_t pollMs", "void logAssignMemory"),
             "u1_assign_paths.inc": (
                 section(service, "char liveUid[", "int readInventory(")
-                + section(service, "RfidProof readKlipperRfid(", "void workerLoop(")
-                + section(service, "bool submitCheck(", "void copyMetadata(")
+                + section(service, "int readSpool(", "void workerLoop(")
+                + section(service, "bool submitCheck(", "void apply(Answer&")
+                + section(service, "void resetSnapshot(uint32_t now) {", "} // namespace")
             ),
-            "u1_assign_public.inc": section(service, "void noteTag(", "bool assigning()"),
+            "u1_settings_load.inc": section(service, "bool normalizeOrigin(", "bool testConnection("),
+            "u1_assign_public.inc": (section(service, "bool stale(", "const char* linkText(")
+                                   + section(service, "void noteTag(", "bool assigning()")
+                                   + section(service, "const char* externalRfidStatus()", "} // namespace U1")),
             "snapmaker_assign_probe.inc": section(snapmaker, "bool verifySnapmakerAssignTag(", "SnapmakerScanResult scanSnapmakerTag("),
         }
         for name, code in fragments.items():

@@ -1,6 +1,6 @@
 #pragma once
 
-#define FHS_EDITION_VERSION "v1.1.0"
+#define FHS_EDITION_VERSION "v1.1.1"
 #ifdef FILAMENT_HUB_U1
 #define FW_VERSION FHS_EDITION_VERSION
 #else

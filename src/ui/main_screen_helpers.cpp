@@ -174,7 +174,7 @@ void updateLinkButton() {
 
   // While the inventory comes in the tag is neither known nor unknown, and
   // "Link" would load the same inventory a second time next to it.
-  if (tag_present && lookupPending()) {
+  if (tag_present && lookupPending() && !sm_found) {
     lv_obj_add_flag(slot1,             LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(btn_dried,         LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(btn_link,          LV_OBJ_FLAG_HIDDEN);

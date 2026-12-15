@@ -13,6 +13,7 @@ const char* label() { return "Snapmaker U1"; }
 const char u1Css[] PROGMEM = R"css(
 <style>
 .u1-page .card {min-width:0}
+.u1-page [hidden] {display:none!important}
 .u1-page .card h2 {margin-bottom:10px}
 .u1-primary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .u1-primary>div {background:var(--surface-2);border:1px solid var(--line-soft);border-radius:9px;padding:7px 10px}
@@ -86,7 +87,7 @@ String body() {
   html += F("<div class='grid u1-page'><section class='card wide'><h2>Status</h2>"
             "<p id='u1-alert' class='u1-alert' role='status' hidden></p>"
             "<dl class='u1-primary'>"
-            "<div><dt>U1</dt><dd id='u1-printer'>Checking</dd></div>");
+            "<div><dt id='u1-route'>U1</dt><dd id='u1-printer'>Checking</dd></div>");
 #ifdef FILAMENT_HUB_U1
   html += F("<div><dt>Print state</dt><dd id='u1-print'>&mdash;</dd></div>"
             "<div><dt>Spoolman</dt><dd id='u1-inventory'>Checking</dd></div></dl>");
@@ -99,8 +100,8 @@ String body() {
             "<div><dt>Requests (U1 / Spoolman)</dt><dd id='u1-codes'>&mdash;</dd></div>"
             "<div><dt>Snapshot</dt><dd id='u1-age'>&mdash;</dd></div>"
             "<div><dt>Mapping</dt><dd id='u1-mapping'>&mdash;</dd></div>"
-            "<div><dt>AFC-Lite</dt><dd id='u1-afc'>&mdash;</dd></div>"
-            "<div id='u1-rfid-row' hidden><dt>RFID</dt><dd id='u1-rfid'>&mdash;</dd></div></dl>"
+            "<div id='u1-afc-row'><dt>AFC-Lite</dt><dd id='u1-afc'>&mdash;</dd></div>"
+            "<div id='u1-rfid-row' hidden><dt id='u1-mode-status-label'>RFID</dt><dd id='u1-rfid'>&mdash;</dd></div></dl>"
             "<table class='u1-channels'><thead><tr><th scope='col'>Channel</th>"
             "<th scope='col'>Spool &amp; filament</th><th scope='col'>Remaining</th></tr></thead>"
             "<tbody id='u1-channels'></tbody></table>"
@@ -108,7 +109,14 @@ String body() {
             "<div><dt>Assign</dt><dd id='u1-assignment' role='status'>&mdash;</dd></div></dl></section>"
             "<section class='card wide' aria-label='Snapmaker U1 configuration'>");
   if (webGateOpen(GATE_CONFIG)) {
-    html += F("<div class='u1-settings'><section aria-labelledby='u1-connection-heading'>"
+    html += F("<section><h2>Assign by ID</h2><div class='actions'>"
+              "<label>Channel <select id='id-head'><option value='0'>E0</option><option value='1'>E1</option>"
+              "<option value='2'>E2</option><option value='3'>E3</option></select></label>"
+              "<label>Spoolman ID <input id='id-spool' inputmode='numeric' maxlength='6' size='7'></label>"
+              "<button id='id-find' type='button' class='quiet'>Search</button></div>"
+              "<p id='id-preview' class='u1-spool-title' role='status'></p>"
+              "<button id='id-confirm' type='button' hidden>Confirm Assign</button></section>"
+              "<div class='u1-settings'><section aria-labelledby='u1-connection-heading'>"
               "<h2 id='u1-connection-heading'>Connection</h2>"
               "<div class='field'><label class='check'><span class='switch'>"
               "<input id='u1-enabled' type='checkbox'");
@@ -118,14 +126,23 @@ String body() {
               "<input id='u1-url' type='text' inputmode='url' autocomplete='off' autocapitalize='none' "
               "spellcheck='false' maxlength='95' placeholder='http://printer.local:7125' value='");
     html += htmlEsc(cfg.origin);
-    html += F("'></div></section><section class='u1-advanced' aria-labelledby='u1-experimental-heading'>"
+    html += F("'></div><div class='field'><label for='u1-mode'>Integration mode</label>"
+              "<select id='u1-mode'><option value='paxx12'");
+    if (!cfg.stock) html += F(" selected");
+    html += F(">PAXX12</option><option value='stock'");
+    if (cfg.stock) html += F(" selected");
+    html += F(">STOCK</option></select></div>"
+              "<div id='u1-bridge-field' class='field'><label for='u1-bridge'>Stock Bridge address</label>"
+              "<input id='u1-bridge' type='text' inputmode='url' autocomplete='off' "
+              "spellcheck='false' maxlength='95' placeholder='http://server.local:8095' value='");
+    html += htmlEsc(cfg.bridge);
+    html += F("'></div></section><section id='u1-paxx-options' class='u1-advanced' aria-labelledby='u1-experimental-heading'>"
               "<h2 id='u1-experimental-heading'>Experimental</h2>"
               "<label class='check'><span class='switch'>"
               "<input id='u1-assign' type='checkbox' aria-describedby='u1-assign-warning'");
     if (cfg.experimentalAssign) html += F(" checked");
-    html += F("><i></i></span>Enable experimental Assign on the touchscreen</label>"
-              "<p id='u1-assign-warning' class='u1-warning'>Requires RFID External. GUITION checks for idle, "
-              "but cannot block a print from starting during assignment.</p></section></div>"
+    html += F("><i></i></span>Enable PAXX12 Assign (NFC and ID)</label>"
+              "<p id='u1-assign-warning' class='u1-warning'>RFID External is required for NFC only.</p></section></div>"
               "<div class='inrow u1-actions'>"
               "<button id='u1-save' type='button'>Save</button>"
               "<button id='u1-test' class='quiet' type='button'>Test saved address</button>"
@@ -199,11 +216,15 @@ String body() {
       weight.textContent = ch.grams == null ? dash : Math.round(ch.grams) + ' g';
     }
   }
+  let revision = 0;
   async function refresh() {
+    const request = ++revision;
     try {
       const response = await fetch('/api/u1/status', {cache:'no-store'});
       if (!response.ok) throw new Error(response.status);
       const v = await response.json();
+      if (request !== revision) return;
+      text('u1-route', tr(v.stock ? 'U1 via Stock Bridge' : 'U1 direct'));
       status('u1-printer', v.printer, linkTone(v.printer));
       status('u1-inventory', v.inventory, linkTone(v.inventory));
       status('u1-print', v.state || dash, v.has_data && v.stale ? 'warn' : '');
@@ -211,30 +232,44 @@ String body() {
       text('u1-codes', v.printer_code + ' / ' + v.inventory_code);
       status('u1-age', v.has_data ? tr('%u s ago').replace('%u', v.age_s) + (v.stale ? ' ' + tr('(stale)') : '') : dash,
         v.has_data && v.stale ? 'warn' : '');
-      status('u1-mapping', v.has_data ? (v.mapping_complete ? 'Complete' : 'Incomplete or ambiguous') : dash,
-        v.has_data && !v.mapping_complete ? 'warn' : '');
+      status('u1-mapping', v.stock ? 'Stock Bridge' :
+        (v.has_data ? (v.mapping_complete ? 'Complete' : 'Incomplete or ambiguous') : dash),
+        !v.stock && v.has_data && !v.mapping_complete ? 'warn' : '');
+      el('u1-afc-row').hidden = v.stock;
+      if (el('u1-mode') && !configDirty) {
+        el('u1-mode').value = v.stock ? 'stock' : 'paxx12';
+        el('u1-bridge').value = v.bridge;
+        el('u1-url').value = v.origin;
+        el('u1-enabled').checked = v.enabled;
+        el('u1-assign').checked = v.experimental_assign;
+        showMode();
+      }
       status('u1-afc', v.has_data ? (v.afc_agrees ? 'Agrees' : 'Unavailable or mismatch') : dash,
         v.has_data && !v.afc_agrees ? 'warn' : '');
-      el('u1-rfid-row').hidden = !v.experimental_assign;
+      el('u1-rfid-row').hidden = !v.stock && !v.experimental_assign;
+      text('u1-mode-status-label', v.stock ? 'Stock Bridge' : 'RFID');
       text('u1-rfid', v.rfid_external_status || dash);
       drawChannels(v.channels);
       text('u1-candidate', v.candidate_id ?
         '#' + v.candidate_id + ' ' + v.candidate_name : 'No current NFC candidate');
-      text('u1-assignment', v.assign_status || (v.experimental_assign ?
-        'Enabled on the touchscreen' : 'Off'));
+      text('u1-assignment', v.assign_status || ((v.stock && v.enabled) || v.experimental_assign ?
+        'Enabled' : 'Off'));
       el('u1-alert').hidden = true;
     } catch (error) {
+      if (request !== revision) return;
       text('u1-alert', 'GUITION status unavailable. Displayed data may be stale.');
       el('u1-alert').hidden = false;
     }
   }
   async function action(button, path, body) {
+    const savedEdits = edits;
     button.disabled = true;
     try {
       const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify(body)});
       if (!response.ok) throw new Error(await response.text());
       text('u1-msg', path.endsWith('/test') ? 'Test queued. See Status.' : 'Settings saved.');
+      if (path.endsWith('/config') && edits === savedEdits) configDirty = false;
       await refresh();
     } catch (error) {
       text('u1-msg', error.message || 'Request failed');
@@ -242,16 +277,75 @@ String body() {
       button.disabled = false;
     }
   }
+  let configDirty = false, edits = 0;
+  const find = el('id-find'), confirmId = el('id-confirm');
+  let preview, previewRevision = 0;
+  function resetPreview() {
+    ++previewRevision;
+    preview = null;
+    if (confirmId) {
+      confirmId.hidden = true;
+      text('id-preview', '');
+    }
+  }
+  async function assignId(confirm) {
+    const channel = Number(el('id-head').value), raw = el('id-spool').value.trim();
+    const body = {channel, spool_id:Number(raw)};
+    if (confirm) {
+      if (!preview || preview.channel !== channel || preview.spool_id !== body.spool_id) return resetPreview();
+      body.ticket = preview.ticket;
+    }
+    resetPreview();
+    const current = previewRevision;
+    if (configDirty) return text('id-preview', tr('Save settings first.'));
+    if (!/^[1-9]\d{0,5}$/.test(raw)) return text('id-preview', tr('Enter Spoolman ID'));
+    find.disabled = true;
+    try {
+      const r = await fetch('/api/u1/assign-id', {method:'POST',
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+      if (!r.ok) throw new Error(await r.text());
+      const v = await r.json();
+      if (current !== previewRevision) return;
+      if (confirm) {
+        text('id-preview', tr('See Assign status above.'));
+        await refresh();
+      } else {
+        preview = {...body, ticket:v.ticket};
+        text('id-preview', ['E'+channel, '#'+raw, v.vendor, v.material, v.name,
+          v.color && '#'+v.color].filter(Boolean).join(' · '));
+        confirmId.hidden = false;
+      }
+    } catch (error) {
+      if (current === previewRevision) text('id-preview', tr(error.message || 'Request failed'));
+    } finally { find.disabled = false; }
+  }
+  if (find) {
+    resetPreview();
+    find.onclick = () => assignId(false);
+    confirmId.onclick = () => assignId(true);
+    for (const id of ['id-head','id-spool']) el(id).addEventListener('input', resetPreview);
+  }
+  function showMode() {
+    if (!el('u1-mode')) return;
+    const stock = el('u1-mode').value === 'stock';
+    el('u1-bridge-field').hidden = !stock;
+    el('u1-url').closest('.field').hidden = stock;
+    el('u1-paxx-options').hidden = stock;
+  }
+  for (const id of ['u1-mode','u1-bridge','u1-url','u1-enabled','u1-assign'])
+    el(id)?.addEventListener('input', () => { ++edits; resetPreview(); configDirty = true; showMode(); });
+  showMode();
   const save = el('u1-save');
   const test = el('u1-test');
   if (save) save.onclick = () => action(save, '/api/u1/config', {
     enabled:el('u1-enabled').checked, origin:el('u1-url').value.trim(),
-    experimental_assign:el('u1-assign').checked
+    experimental_assign:el('u1-assign').checked, stock:el('u1-mode').value === 'stock',
+    bridge:el('u1-bridge').value.trim()
   });
   if (test) test.onclick = () => action(test, '/api/u1/test', {});
   async function poll() {
     await refresh();
-    setTimeout(poll, 2500);
+    setTimeout(poll, 1000);
   }
   poll();
 })();
@@ -266,18 +360,23 @@ void sendStatus(WebServer& srv) {
   const bool stale = U1::stale(now);
   JsonDocument doc;
   doc["enabled"] = U1::settings().enabled;
+  doc["stock"] = U1::settings().stock;
+  if (webGateOpen(GATE_CONFIG)) {
+    doc["bridge"] = U1::settings().bridge;
+    doc["origin"] = U1::settings().origin;
+  }
   doc["experimental_assign"] = U1::settings().experimentalAssign;
   doc["assigning"] = U1::assigning();
   doc["rfid_external_status"] = U1::externalRfidStatus();
   char assignText[96];
-  U1::assignStatus(assignText);
+  U1::assignStatus(assignText, U1::settings().stock);
   doc["assign_status"] = assignText;
   doc["has_data"] = state.hasData;
   doc["stale"] = stale;
   doc["age_s"] = state.hasData ? (now - state.updatedAt) / 1000 : 0;
   doc["state"] = state.state;
   doc["klippy"] = state.klippy;
-  doc["printer"] = U1::linkText(state.printer);
+  doc["printer"] = U1::linkText(stale && state.printer == U1::Link::Online ? U1::Link::Offline : state.printer);
   doc["inventory"] = U1::linkText(state.inventory);
   doc["printer_code"] = state.printerCode;
   doc["inventory_code"] = state.inventoryCode;
@@ -327,20 +426,65 @@ void routes(WebServer& srv) {
   srv.on("/api/u1/status", HTTP_GET, [&srv]() {
     if (webRequire(srv, GATE_OPEN, label())) sendStatus(srv);
   });
+  srv.on("/api/u1/assign-id", HTTP_POST, [&srv]() {
+    if (!webRequire(srv, GATE_CONFIG, label())) return;
+    JsonDocument doc;
+    const String body = srv.arg("plain");
+    if (body.length() > 160 || deserializeJson(doc, body) ||
+        !doc["channel"].is<int>() || !doc["spool_id"].is<int>()) {
+      srv.send(400, "text/plain", "Enter Spoolman ID");
+      return;
+    }
+    const int channel = doc["channel"], id = doc["spool_id"];
+    srv.sendHeader("Cache-Control", "no-store");
+    if (!doc["ticket"].isUnbound()) {
+      if (doc["ticket"].is<uint32_t>() && U1::confirmById(channel, id, true, doc["ticket"]))
+        srv.send(202, "application/json", "{}");
+      else srv.send(409, "text/plain", "Check ID, U1 and Assign settings");
+      return;
+    }
+    U1::Channel spool;
+    uint32_t ticket;
+    const int code = U1::previewById(channel, id, true, spool, ticket);
+    if (code != 200) {
+      srv.send(code == 404 ? 404 : 409, "text/plain", "Check ID, U1 and Assign settings");
+      return;
+    }
+    doc["ticket"] = ticket;
+    doc["name"] = spool.name;
+    doc["vendor"] = spool.vendor;
+    doc["material"] = spool.material;
+    doc["color"] = spool.color;
+    String json;
+    serializeJson(doc, json);
+    srv.send(200, "application/json", json);
+  });
   srv.on("/api/u1/config", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, label())) return;
     JsonDocument doc;
     const String payload = srv.arg("plain");
-    if (payload.length() > 256 || deserializeJson(doc, payload) ||
+    if (payload.length() > 384 || deserializeJson(doc, payload) ||
         !doc["enabled"].is<bool>() || !doc["origin"].is<const char*>() ||
         (!doc["experimental_assign"].isUnbound() && !doc["experimental_assign"].is<bool>())) {
       srv.send(400, "text/plain", "Invalid U1 settings.");
       return;
     }
     const bool enabled = doc["enabled"].as<bool>();
+    if ((!doc["stock"].isUnbound() && !doc["stock"].is<bool>()) ||
+        (!doc["bridge"].isUnbound() && !doc["bridge"].is<const char*>())) {
+      srv.send(400, "text/plain", "Invalid U1 settings.");
+      return;
+    }
+    const bool stock = doc["stock"] | U1::settings().stock;
+    const char* bridge = doc["bridge"] | static_cast<const char*>(U1::settings().bridge);
+    char normalizedBridge[U1::originSize]{};
+    if ((*bridge && !U1::normalizeOrigin(bridge, normalizedBridge)) || (stock && !*normalizedBridge)) {
+      srv.send(400, "text/plain", "Invalid Stock Bridge address.");
+      return;
+    }
     const char* raw = doc["origin"].as<const char*>();
     char origin[U1::originSize]{};
-    if ((*raw && !U1::normalizeOrigin(raw, origin)) || (enabled && !*origin)) {
+    if ((*raw && !U1::normalizeOrigin(raw, origin)) || (enabled && !stock && !*origin)) {
       srv.send(400, "text/plain", "Enter a Moonraker address as http://host[:port].");
       return;
     }
@@ -349,7 +493,7 @@ void routes(WebServer& srv) {
       return;
     }
     const bool experimentalAssign = doc["experimental_assign"] | U1::settings().experimentalAssign;
-    if (!U1::save(enabled, origin, experimentalAssign)) {
+    if (!U1::saveIntegration(enabled, origin, experimentalAssign, stock, normalizedBridge)) {
       srv.send(500, "text/plain", "Could not save U1 settings.");
       return;
     }

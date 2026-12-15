@@ -1,4 +1,6 @@
 #include "ui/spool_id_pad.h"
+#include "services/u1_service.h"
+#include "edition_text.h"
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -67,6 +69,8 @@ static bool       s_col_dirty = false;
 static bool       s_search_due = false;
 static int        s_searched_id = 0;
 static SipSpool   s_spool;
+static int s_channel = -1;
+static uint32_t s_ticket = 0;
 static void     (*s_done)(int) = nullptr;
 
 bool spoolIdPadOpen() { return s_pad != nullptr; }
@@ -90,6 +94,8 @@ static void refreshInput() {
 
 // Any edit makes an answer on the right stale: it was for another number.
 static void inputChanged() {
+  s_search_due = false;
+  s_answer = SIP_NONE;
   refreshInput();
   if (s_state != SIP_EDIT) {
     s_state = SIP_EDIT;
@@ -194,7 +200,9 @@ static void buildMessageCard(const char* head, uint32_t head_col, const char* hi
 // the state, what it does is decided in the tick.
 static void buildAction(int text_id, uint32_t bg, uint32_t bg_pressed) {
   lv_obj_t* b = padButton(s_col, 0, SIP_ACTION_Y - SIP_TOP_Y, SIP_COL_W, SIP_ACTION_H, bg, bg_pressed);
-  padLabel(b, T(text_id), UI_COL_OK_TEXT, UI_FONT_BODY);
+  const char* caption = s_channel >= 0 && text_id == STR_IDPAD_THIS_SPOOL
+      ? editionText("Confirm Assign") : T(text_id);
+  padLabel(b, caption, UI_COL_OK_TEXT, UI_FONT_BODY);
   lv_obj_add_event_cb(b, [](lv_event_t*) { s_answer = SIP_ACTION; }, LV_EVENT_CLICKED, NULL);
 }
 
@@ -207,7 +215,8 @@ static void buildColumn() {
   char buf[SIP_TEXT_MAX];
   switch (s_state) {
     case SIP_EDIT:
-      backendText(T(STR_IDPAD_INFO), buf, sizeof(buf));
+      if (s_channel >= 0) snprintf(buf, sizeof(buf), "%s", editionText("Enter Spoolman ID"));
+      else backendText(T(STR_IDPAD_INFO), buf, sizeof(buf));
       colText(s_col, buf, 0, UI_COL_CAPTION, UI_FONT_CAPTION, LV_LABEL_LONG_WRAP);
       buildAction(STR_IDPAD_SEARCH, UI_COL_GO_BG, UI_COL_GO_BG_PRESSED);
       break;
@@ -223,7 +232,8 @@ static void buildColumn() {
       buildMessageCard(buf, UI_COL_WARN, T(STR_IDPAD_NOT_FOUND_HINT));
       break;
     case SIP_FAILED:
-      backendText(T(STR_NO_CONNECTION_TO), buf, sizeof(buf));
+      if (s_channel >= 0) snprintf(buf, sizeof(buf), "%s", editionText("Check ID, U1 and Assign settings"));
+      else backendText(T(STR_NO_CONNECTION_TO), buf, sizeof(buf));
       buildMessageCard(buf, UI_COL_WARN, nullptr);
       buildAction(STR_IDPAD_SEARCH, UI_COL_GO_BG, UI_COL_GO_BG_PRESSED);
       break;
@@ -232,7 +242,8 @@ static void buildColumn() {
 
 static void buildHead() {
   lv_obj_t* title = lv_label_create(s_pad);
-  lv_label_set_text(title, T(STR_BTN_SPOOL_BY_ID));
+  if (s_channel >= 0) lv_label_set_text_fmt(title, editionText("Assign by ID / E%d"), s_channel);
+  else lv_label_set_text(title, T(STR_BTN_SPOOL_BY_ID));
   lv_obj_set_style_text_color(title, lv_color_hex(UI_COL_ACCENT), 0);
   lv_obj_set_style_text_font(title, UI_FONT_SMALL, 0);
   lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 10);
@@ -274,12 +285,23 @@ static void buildCancel() {
   lv_obj_add_event_cb(no, [](lv_event_t*) { s_answer = SIP_CANCEL; }, LV_EVENT_CLICKED, NULL);
 }
 
-void showSpoolIdPad(void (*done)(int spool_id)) {
+void showSpoolIdPad(void (*done)(int spool_id), int channel, int initialId) {
   logSD("SHOW: SpoolIdPad");
   closeSpoolIdPad();
   s_done = done;
+  s_channel = channel;
+  s_ticket = 0;
   s_input[0] = '\0';
   s_state = SIP_EDIT;
+  s_col_dirty = false;
+  // A spool selected on the main screen still needs a fresh, head-specific
+  // preview and a separate confirmation. The loop performs the lookup.
+  if (channel >= 0 && initialId > 0 && initialId <= 999999) {
+    snprintf(s_input, sizeof(s_input), "%d", initialId);
+    s_searched_id = initialId;
+    s_state = SIP_SEARCHING;
+    s_search_due = true;
+  }
 
   s_pad = buildOverlayScreen();
   lv_obj_clear_flag(s_pad, LV_OBJ_FLAG_HIDDEN);
@@ -302,6 +324,19 @@ void showSpoolIdPad(void (*done)(int spool_id)) {
 // The spool as the server has it, read into what the card shows. One request:
 // the colour lives on the filament, which the spool answer carries anyway.
 static SipState fetchSpool(int id) {
+  if (s_channel >= 0) {
+    U1::Channel spool;
+    const int code = U1::previewById(s_channel, id, false, spool, s_ticket);
+    if (code != 200) return code == 404 ? SIP_NOT_FOUND : SIP_FAILED;
+    s_spool = SipSpool{};
+    s_spool.id = id;
+    snprintf(s_spool.material, sizeof(s_spool.material), "%s", spool.material);
+    snprintf(s_spool.vendor, sizeof(s_spool.vendor), "%s", spool.vendor);
+    snprintf(s_spool.name, sizeof(s_spool.name), "%s", spool.name);
+    spoolColorParse(spool.color, &s_spool.color);
+    s_spool.remaining_g = spool.hasWeight ? spool.grams : -1;
+    return SIP_FOUND;
+  }
   JsonDocument doc;
   const int code = backendGetSpoolJson(cfg_spoolman_base, id, doc, SIP_TIMEOUT_MS);
   if (code == 404) return SIP_NOT_FOUND;
@@ -333,6 +368,11 @@ static void startSearch() {
 
 static void confirmSpool() {
   const int id = s_spool.id;
+  if (s_channel >= 0 && !U1::confirmById(s_channel, id, false, s_ticket)) {
+    s_state = SIP_FAILED;
+    s_col_dirty = true;
+    return;
+  }
   void (*done)(int) = s_done;
   closeSpoolIdPad();
   logSDf("UI: spool by id %d confirmed", id);
@@ -343,7 +383,7 @@ void spoolIdPadTick() {
   if (!s_pad) return;
   // A tag put down while the id is typed is the better answer, and the
   // lookup's popups would rise over the pad: it steps aside.
-  if (tag_present) {
+  if (s_channel < 0 && tag_present) {
     logSD("UI: spool by id closed, a tag is on the reader");
     closeSpoolIdPad();
     return;

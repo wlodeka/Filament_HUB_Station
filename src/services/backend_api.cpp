@@ -26,6 +26,9 @@
 #include "services/tag_field.h"
 #include "services/tag_uid.h"
 #include "services/text_util.h"
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+#include "services/u1_service.h"
+#endif
 #include "services/time_service.h"
 #include "services/user_options.h"
 
@@ -1156,6 +1159,12 @@ int backendPatchSpoolRemaining(const char* base_url, int spool_id, float remaini
       // there - so a vendor-only tare would come back with the core mass booked
       // as filament. Donkie/Spoolman#1117. In that case the explicit PATCH
       // stays, where this firmware has already subtracted the right number.
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+      if (U1::settings().stock)
+        return U1::stockWeight(base_url, spool_id, remaining,
+                               sm_tare_source == TARE_VENDOR ? -1.0f : measured_g,
+                               last_used_iso, timeout_ms);
+#endif
       if (measured_g >= 0.0f && sm_tare_source != TARE_VENDOR) {
         int code = spoolmanMeasureSpool(base_url, spool_id, measured_g, timeout_ms);
         // 404 or 405 is a server that predates the endpoint, 501 one that

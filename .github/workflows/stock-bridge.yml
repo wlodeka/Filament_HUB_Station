@@ -1,0 +1,59 @@
+name: Stock Bridge v1.1.1
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish verified images to GHCR after owner approval
+        required: true
+        default: false
+permissions:
+  contents: read
+  packages: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ghcr.io/wlodeka/fhs-stock-bridge:v1.1.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build once and verify both targets offline
+        working-directory: stock-bridge
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y skopeo
+          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --sbom=false \
+            -t "$IMAGE" --output type=oci,dest=bridge.tar .
+          skopeo inspect --raw oci-archive:bridge.tar > manifest.json
+          jq -e '([.manifests[].platform | .os + "/" + .architecture] | sort) == ["linux/amd64","linux/arm64"]' manifest.json
+          for arch in amd64 arm64; do
+            ref="bridge-test:$arch"
+            skopeo --override-os linux --override-arch "$arch" copy oci-archive:bridge.tar "docker-daemon:$ref"
+            test "$(docker image inspect "$ref" --format '{{.Architecture}}')" = "$arch"
+            docker run --rm --network none --platform "linux/$arch" \
+              -v "$PWD/test_bridge.py:/app/test_bridge.py:ro" "$ref" python -B -m unittest -q test_bridge
+          done
+          sha256sum bridge.tar manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-stock-bridge
+          path: |
+            stock-bridge/manifest.json
+            stock-bridge/bridge.tar
+          if-no-files-found: error
+      - name: Publish the verified archive and compare digests
+        if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'wlodeka/Filament_HUB_Station'
+        working-directory: stock-bridge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          skopeo copy --all --preserve-digests oci-archive:bridge.tar "docker://$IMAGE"
+          skopeo inspect --raw "docker://$IMAGE" > published.json
+          cmp manifest.json published.json

@@ -8,6 +8,7 @@
 #include "app/deferred_actions.h"
 #include "hardware/sd_logger.h"
 #include "services/tag_write.h"
+#include "edition_text.h"
 #include "services/user_options.h"
 #include "tag_write_popup.h"
 #include "theme.h"
@@ -82,6 +83,9 @@ struct Shown {
   bool     found;
   int      spool_id;
   char     spool_name[32];
+  char     spool_material[32];
+  char     spool_vendor[32];
+  char     spool_color[sizeof(sm_color_global)];
 };
 static Shown s_shown;
 
@@ -94,9 +98,14 @@ static void snapshot(Shown* s) {
   // padding included, and the cache clears its padding before it fills.
   memcpy(&s->info, tagCachedInfo(), sizeof(s->info));
   s->reader_ok = nfc_ok;
-  s->found     = sm_found && sm_id > 0;
+  s->found     = sm_found && sm_id > 0 && s->uid[0] && !strcmp(s->uid, g_tag.uid_str);
   s->spool_id  = s->found ? sm_id : 0;
-  if (s->found) snprintf(s->spool_name, sizeof(s->spool_name), "%s", sm_filament_name);
+  if (s->found) {
+    snprintf(s->spool_name, sizeof(s->spool_name), "%s", sm_filament_name);
+    snprintf(s->spool_material, sizeof(s->spool_material), "%s", sm_material_global);
+    snprintf(s->spool_color, sizeof(s->spool_color), "%s", sm_color_global);
+    snprintf(s->spool_vendor, sizeof(s->spool_vendor), "%s", sm_vendor_g);
+  }
 }
 
 bool isTagViewOpen() { return s_view != nullptr; }
@@ -289,12 +298,20 @@ static void buildIdentity(lv_obj_t* box, const Shown& s) {
         lv_obj_set_style_bg_grad_dir(sw, LV_GRAD_DIR_VER, 0);
       }
     } else {
-      lv_obj_set_style_bg_color(sw, lv_color_hex(UI_COL_EMPTY), 0);
+      if (s.found && *s.spool_color) swatchPaintHex(sw, s.spool_color);
+      else lv_obj_set_style_bg_color(sw, lv_color_hex(UI_COL_EMPTY), 0);
     }
   }
 
-  cell(box, TV_MAT_X, TV_IDENT_CAP_Y, TV_MAT_W, T(STR_LBL_MATERIAL), i.material, UI_FONT_TITLE);
-  cell(box, TV_CB, TV_IDENT_CAP_Y, TV_CW, T(STR_LBL_VENDOR), i.brand);
+  const bool spoolman = s.found && !isRealFormat(i);
+  if (spoolman) {
+    cell(box, TV_MAT_X, TV_IDENT_CAP_Y, TV_MAT_W, editionText("Spoolman material"),
+         s.spool_material, UI_FONT_TITLE);
+    cell(box, TV_CB, TV_IDENT_CAP_Y, TV_CW, editionText("Spoolman vendor"), s.spool_vendor);
+  } else {
+    cell(box, TV_MAT_X, TV_IDENT_CAP_Y, TV_MAT_W, T(STR_LBL_MATERIAL), i.material, UI_FONT_TITLE);
+    cell(box, TV_CB, TV_IDENT_CAP_Y, TV_CW, T(STR_LBL_VENDOR), i.brand);
+  }
 }
 
 // UID and chip first, then whatever the record carries, in two columns. A

@@ -76,11 +76,11 @@ def main():
     u1_footer = {
         "NFC: Waiting for a spool", "NFC: Reader unavailable", "NFC: Unknown tag", "NFC: Reading tag",
         "NFC: #%d  %s", "Scan a linked spool", "Check the NFC reader", "Link the spool in Filament Hub Station",
-        "Keep the tag by the reader", "U1 offline", "Spoolman offline", "Assign blocked during printing or pause",
+        "Keep the tag by the reader", "U1 offline", "Spoolman offline",
         "Spool already assigned", "Assign unavailable for this spool", "Ready to assign",
         "Assign disabled in Settings", "Assigning... E%d", "E%d assigned #%d",
         "E%d: assignment conflict. Check U1.", "E%d: result unknown (%d). Check U1.",
-        "Waiting for U1 standby", "SpoolLink / Spoolman is unconfirmed", "Active NFC link is unconfirmed",
+        "SpoolLink / Spoolman is unconfirmed", "Active NFC link is unconfirmed",
         "U1 channels or mapping changed", "Assign network task unavailable",
         "NFC: Spool recognized", "This tag cannot be used for Assign",
     }
@@ -95,6 +95,11 @@ def main():
 
     source_literals = (ROOT / "src/edition_polish_literals.inc").read_text(encoding="utf-8")
     translations.update(re.findall(r'^\s*\{"([^"\\]+)", "([^"\\]+)"\},', source_literals, re.M))
+    for en, width, size, lines in (("Confirm Assign", 156, 16, 1), ("Assign by ID / E%d", 460, 14, 1),
+                                   ("Enter Spoolman ID", 148, 14, 3), ("Scan a linked spool or tap ID", 444, 14, 1),
+                                   ("Check ID, U1 and Assign settings", 148, 14, 6)):
+        for text in (en, translations[en]):
+            fits(text, size, width, lines, en)
     for lang in ("en", "pl"):
         tr_optical = lambda en: en if lang == "en" else translations[en]
         for text, size, width in (

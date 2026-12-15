@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.1 STABLE
+
+- One GUITION firmware for original Snapmaker U1 firmware with Stock Bridge and direct PAXX12 integration.
+- Assign an active Spoolman spool by ID on the touchscreen or WebPanel. NFC assignment remains available.
+- Stock Bridge tracks usage per physical head, preserves its SQLite history and suspends accounting when native integration is detected. Uncertain results stay available for review.
+- Both connection addresses are retained. See [English setup](stock-bridge/README.md) or [Instalacja PL](stock-bridge/INSTALACJA_PL.md).
+
 ## v1.1.0 STABLE
 
 The owner accepted beta.15 after physical testing on GUITION JC3248W535. This stable build changes the version identifier and packages the same firmware behavior, interface and hardware profile.

@@ -1,6 +1,8 @@
 # Installation
 
-Use the [v1.1.0 release](https://github.com/wlodeka/Filament_HUB_Station/releases/tag/v1.1.0) for GUITION JC3248W535. The board-specific identifier is `FILAMENT-HUB:GUITION-JC3248W535:U1`. Verify downloads against `SHA256SUMS.txt` before using them. For example, on Windows use `Get-FileHash .\firmware.bin -Algorithm SHA256`.
+Use the [v1.1.1 release](https://github.com/wlodeka/Filament_HUB_Station/releases/tag/v1.1.1) for GUITION JC3248W535. The board-specific identifier is `FILAMENT-HUB:GUITION-JC3248W535:U1`. Verify downloads against `SHA256SUMS.txt` before using them. For example, on Windows use `Get-FileHash .\firmware.bin -Algorithm SHA256`.
+
+After station setup, choose your U1 mode in [English](../stock-bridge/README.md) or [Polish](../stock-bridge/INSTALACJA_PL.md).
 
 ## First USB installation
 
@@ -23,7 +25,7 @@ The USB package also provides individual images for programmers that require off
 Use one USB method. The factory image also covers intervening flash regions, so export configuration first when reinstalling an existing station. For ordinary updates use OTA to keep the current partition table and saved settings. [Espressif flashing documentation](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/flashing-firmware.html).
 
 3. Power-cycle if required. English is preselected. Choose Polish if preferred, set the timezone and join Wi-Fi from the touchscreen. Enter the Spoolman address and any configured credentials. Check the IP on the device and open `http://fhs-pro.local/` or the displayed IP on the same LAN.
-4. Confirm version v1.1.0 and verify the I²C peripherals. [Calibrate](CALIBRATION.md) before saving weights or relying on measured colors.
+4. Confirm version v1.1.1 and verify the I²C peripherals. [Calibrate](CALIBRATION.md) before saving weights or relying on measured colors.
 
 ## Local OTA
 

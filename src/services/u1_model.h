@@ -34,6 +34,14 @@ struct Snapshot {
   bool hasData = false;
   bool mappingComplete = false;
   bool afcAgrees = false;
+  bool stockReady = false;
+  uint32_t stockBridgeAt = 0;
+  bool stockBridgeOnline = false;
+  bool stockPrinterOnline = false;
+  bool stockPending = false;
+  bool stockMotionPending = false;
+  bool stockEditable[channelCount]{};
+  bool stockVerified[channelCount]{};
   bool idle = false;
   bool sdIdle = false;
   bool notPaused = false;

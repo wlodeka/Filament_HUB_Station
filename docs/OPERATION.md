@@ -9,7 +9,7 @@ Use the GUITION setup screens to choose English or Polish, set the timezone and 
 | Screen | What you can do |
 |---|---|
 | **Spool** | Check scale and inventory weights, tag identification, filament details and spool status. Use **Update Weight**, **Dried today**, **Tare** and the available spool actions. |
-| **Snapmaker U1** | Check online, print and NFC candidate status, active toolhead and the four toolhead cards. Use guarded [Assign](U1_INTEGRATION.md) while the printer is idle. |
+| **Snapmaker U1** | Check online, print and NFC candidate status, active toolhead and the four toolhead cards. Use guarded [Assign](U1_INTEGRATION.md). |
 | **Color** | Measure, edit or assign an RGB/HEX result. In the new-spool wizard use **Use color** to return the result to the form. |
 | **Settings** | Connectivity, spools and scale, display brightness and sleep, system and language, and analyzer calibration, optical parameters and correction. |
 
@@ -30,7 +30,7 @@ For an unknown tag the touchscreen can offer **Link existing spool**, **Copy spo
 |---|---|
 | **Dashboard** | Live mass, AS7341 health, last color, calibration, Wi-Fi, NFC, Spoolman, current spool and U1. When a transient U1 response fails, the last complete snapshot remains visible. An offline state marks it as last known data. |
 | **Filaments & NFC** | Browse spool records, link or write a suitable writable NFC tag, create a spool from an existing or new filament, and use drying actions. Review the intended spool and tag format before writing. A recognized factory tag can be linked by UID without rewriting it. |
-| **Snapmaker U1** | See printer, Spoolman, RFID External, AFC-Lite and mapping status. Save and test the Moonraker origin here. Toolhead Assign is confirmed on the GUITION. |
+| **Snapmaker U1** | See printer, Spoolman, RFID External, AFC-Lite and mapping status. Save and test the Moonraker origin here. Choose STOCK with the Bridge address or PAXX12 with Moonraker. Confirm manual ID assignment here or on GUITION. |
 | **Color Analyzer** | Measure, edit and copy HEX, calibrate, adjust optical parameters and HSV corrections, and inspect raw diagnostics. Use **Assign color** for the recognized spool or select an existing spool from the Spoolman inventory. |
 | **Settings** | Language, hostname, access and connectivity, Spoolman, and NFC options. A saved language change applies after restart. |
 | **System** | Session and retained logs, display captures, local firmware OTA, and configuration backup/restore. |

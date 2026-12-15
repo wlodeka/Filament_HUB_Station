@@ -59,6 +59,28 @@ void layoutHeaderChips() {
   // AMS first, so it lands directly left of the backend badge: it belongs to
   // the backend, and the two read as a pair.
   lv_obj_t *chain[] = { btn_hdr_ams, lbl_hdr_scl, btn_hdr_nfc, lbl_hdr_wifi, lbl_hdr_bt, lbl_hdr_sd };
+  int gap = HDR_CHIP_GAP;
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+  // Reserve x=0..269 for SPOOL/U1/COLOR even with SD and Bluetooth visible.
+  int space = 480 - HDR_CHIP_MARGIN - 276 - lv_obj_get_width(lbl_hdr_sm);
+  int gaps = 0;
+  for (auto* chip : chain) {
+    if (!chip || lv_obj_has_flag(chip, LV_OBJ_FLAG_HIDDEN)) continue;
+    if (chip != btn_hdr_nfc) space -= lv_obj_get_width(chip);
+    ++gaps;
+  }
+  if (btn_hdr_nfc && gaps) {
+    gap = constrain((space - 84) / gaps, 3, HDR_CHIP_GAP);
+    const int width = min(84, space - gaps * gap);
+    // Without a scale the AMS and NFC buttons can be immediate neighbours.
+    const bool adjacent = btn_hdr_ams && !lv_obj_has_flag(btn_hdr_ams, LV_OBJ_FLAG_HIDDEN) &&
+                          (!lbl_hdr_scl || lv_obj_has_flag(lbl_hdr_scl, LV_OBJ_FLAG_HIDDEN));
+    lv_obj_set_ext_click_area(btn_hdr_nfc, adjacent ? gap / 2 : HDR_AMS_TOUCH_PAD);
+    if (btn_hdr_ams) lv_obj_set_ext_click_area(btn_hdr_ams, adjacent ? gap / 2 : HDR_AMS_TOUCH_PAD);
+    if (width > 0 && width != lv_obj_get_width(btn_hdr_nfc))
+      lv_obj_set_width(btn_hdr_nfc, width);
+  }
+#endif
   for (unsigned i = 0; i < sizeof(chain) / sizeof(chain[0]); i++) {
     // Hidden counts as absent. lv_obj_align_to() reads nothing but the
     // reference object's geometry - the hidden flag never reaches it - so a
@@ -66,9 +88,18 @@ void layoutHeaderChips() {
     // the SD icon has been doing on a card-less device, and it is what a chip
     // that comes and goes at runtime would do on every appearance.
     if (!chain[i] || lv_obj_has_flag(chain[i], LV_OBJ_FLAG_HIDDEN)) continue;
-    lv_obj_align_to(chain[i], prev, LV_ALIGN_OUT_LEFT_MID, -HDR_CHIP_GAP, 0);
+    lv_obj_align_to(chain[i], prev, LV_ALIGN_OUT_LEFT_MID, -gap, 0);
     prev = chain[i];
   }
+
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+  // End the status toggle (x=24, 5 px touch margin) before the NFC target.
+  if (lbl_status && btn_hdr_nfc) {
+    const int statusWidth = min(HDR_STATUS_W, lv_obj_get_x(btn_hdr_nfc) - 30);
+    if (statusWidth > 0 && lv_obj_get_width(lbl_status) != statusWidth)
+      lv_obj_set_width(lbl_status, statusWidth);
+  }
+#endif
 
   // The address follows the scan counter for the same reason: that counter
   // grows a digit at a time and a fixed offset would eventually collide.
@@ -135,6 +166,10 @@ void updateHeaderStatus() {
   // the backend address stays correct while offline - that something is wrong
   // is already said by the red SPM/FLM above it.
   if (lbl_hdr_ip) {
+#if defined(FILAMENT_HUB_U1) && defined(SPOOLMANSCALE_GUITION)
+    // u1ViewTick updates the route and link even when the U1 page is hidden.
+    lv_obj_clear_flag(lbl_hdr_ip, LV_OBJ_FLAG_HIDDEN);
+#else
     const char *text = nullptr;
     String ip;
     char host_buf[48];
@@ -178,6 +213,7 @@ void updateHeaderStatus() {
       lv_obj_add_flag(lbl_hdr_ip, LV_OBJ_FLAG_HIDDEN);
       if (lbl_status) lv_obj_set_width(lbl_status, HDR_STATUS_W);
     }
+#endif
   }
 
   // Zone 4's AMS button hangs on the backend, and this function already runs

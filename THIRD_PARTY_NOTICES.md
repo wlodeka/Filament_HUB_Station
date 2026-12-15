@@ -4,7 +4,7 @@
 
 SpoolmanScale was created by Niko11111 and its contributors. The FHS fork is based on [SpoolmanScale v0.8.3, source commit 8fb32b1](https://github.com/Niko11111/SpoolmanScale/commit/8fb32b1238decbf98c7f49e4b69c3a20b95e354d). FHS PRO modifications were developed by wlodeka and project contributors. The firmware retains the upstream GPL-3.0-or-later license and its in-file attribution. The [full license](LICENSE) and corresponding release source are available alongside the firmware.
 
-The clean release snapshot contains the firmware source, fonts/assets embedded in that source, pinned build configuration, partition table, build and installation scripts or instructions, and regression tests. The owner's private development history is separate. The stable firmware source differs from the accepted beta.15 firmware source only at `FHS_EDITION_VERSION`.
+The clean release snapshot contains the firmware source, fonts/assets embedded in that source, pinned build configuration, partition table, build and installation scripts or instructions, and regression tests. The owner's private development history is separate. For v1.1.1, the GUITION firmware source differs from the hardware-approved build only at `FHS_EDITION_VERSION`. The Stock Bridge container installs [aiohttp](https://github.com/aio-libs/aiohttp) and its dependencies at build time. Their own notices and licenses apply.
 
 | Area | Source comparison |
 |---|---|

@@ -24,6 +24,7 @@ namespace U1 {
 namespace {
 
 constexpr uint32_t pollMs = 3000;
+constexpr uint32_t stockPollMs = 1000;
 constexpr uint32_t assignPollMs = 2500;
 constexpr uint32_t metadataMs = 45000;
 constexpr uint32_t maxBackoffMs = 24000;
@@ -57,6 +58,7 @@ struct RfidProof {
 
 struct AssignRequest {
   char inventory[originSize]{};
+  uint32_t manual = 0;  // identity of the confirmed spool, zero for NFC
   char tag[24]{};
   AssignTagKind tagKind = AssignTagKind::None;
   uint32_t epoch = 0;
@@ -72,6 +74,7 @@ struct Job {
   char base[originSize];
   int id;
   AssignRequest request{};
+  bool stock = false;
 };
 
 struct Answer {
@@ -84,6 +87,7 @@ struct Answer {
   Check check = Check::Printer;
   RfidProof rfid{};
   Outcome outcome = Outcome::None;
+  char reason[96]{};
 };
 
 struct NetworkTask {
@@ -99,7 +103,7 @@ struct NetworkTask {
 Settings config;
 Snapshot state;
 char inventoryBase[originSize]{};
-uint32_t generation = 0;
+std::atomic<uint32_t> generation{0};
 uint32_t nextPrinter = 0;
 uint32_t nextInventory = 0;
 uint32_t nextMetadata[channelCount]{};
@@ -114,6 +118,8 @@ NetworkTask rfidTask{"u1-rfid", 9216};
 NetworkTask assignTask{"u1-assign", 10240};
 NetworkTask* const readers[] = {&printerTask, &inventoryTask, &rfidTask};
 uint32_t assignSequence = 0;
+CandidateKey queuedStock[channelCount]{};
+char stockAssignReason[96]{};
 
 void logAssignMemory(const char* phase, const BackendMemory& memory) {
   logSDf("U1 Assign memory #%lu %s internal=%u largest=%u PSRAM=%u largest=%u",
@@ -249,7 +255,49 @@ int getJson(const char* base, const char* path, JsonDocument& doc, const JsonDoc
   return code;
 }
 
+int readStock(const Job& job, Snapshot& out) {
+  JsonDocument filter, doc;
+  filter.set(true);
+  const int code = getJson(job.base, "/v1/status?schema=2", doc, filter);
+  if (code != 200) return code;
+  if (!doc["online"].is<bool>()) return -203;
+  out.stockBridgeAt = millis();
+  out.stockBridgeOnline = doc["bridge_online"] | true;
+  out.stockPrinterOnline = doc["printer_online"] | doc["online"].as<bool>();
+  if (!out.stockBridgeOnline) out.stockPrinterOnline = false;
+  if (!out.stockPrinterOnline) return 200;
+  auto channels = doc["channels"].as<JsonArrayConst>();
+  if (channels.size() != channelCount) return -203;
+  out.idle = doc["printer_idle"] | (doc["idle"] | false);
+  out.stockPending = doc["assignment_pending"] | false;
+  out.stockMotionPending = doc["motion_pending"] | false;
+  const bool legacyReady = (doc["idle"] | false) && (doc["inventory"] | false);
+  out.stockReady = doc["assign_ready"] | legacyReady;
+  for (int e = 0; e < channelCount; ++e) {
+    auto entry = channels[e];
+    if (!entry["spool_id"].is<int>() || entry["spool_id"].as<int>() < 0 ||
+        !entry["editable"].is<bool>()) return -203;
+    out.channel[e].spoolId = entry["spool_id"].as<int>();
+    out.stockEditable[e] = entry["editable"].as<bool>();
+    out.stockVerified[e] = entry["verified"] | false;
+    auto& ch = out.channel[e];
+    snprintf(ch.vendor, sizeof(ch.vendor), "%s", entry["vendor"] | "");
+    snprintf(ch.material, sizeof(ch.material), "%s", entry["material"] | "");
+    snprintf(ch.color, sizeof(ch.color), "%s", entry["color"] | "");
+    if (!ch.spoolId && *ch.material) snprintf(ch.name, sizeof(ch.name), "%s", ch.material);
+    out.mapping[e] = doc["tools"][e] | -1;
+  }
+  out.mappingComplete = mapTools(out.mapping, out.channel);
+  out.active = doc["active"] | -1;
+  snprintf(out.state, sizeof(out.state), "%s", doc["state"] | "");
+  snprintf(out.klippy, sizeof(out.klippy), "ready");
+  out.hasData = true;
+  out.updatedAt = millis();
+  return 200;
+}
+
 int readPrinter(const Job& job, Snapshot& out) {
+  if (job.stock) return readStock(job, out);
   JsonDocument filter, doc;
   auto statusFilter = filter["result"]["status"];
   statusFilter["webhooks"]["state"] = true;
@@ -305,7 +353,7 @@ int readInventory(const Job& job) {
   return code == 200 && !doc["version"].is<const char*>() ? -203 : code;
 }
 
-int readSpool(const Job& job, Channel& out) {
+int readSpool(const Job& job, Channel& out, bool requireActive = false) {
   char path[40];
   snprintf(path, sizeof(path), "/api/v1/spool/%d", job.id);
   JsonDocument filter, doc;
@@ -321,6 +369,7 @@ int readSpool(const Job& job, Channel& out) {
   const int code = getJson(job.base, path, doc, filter);
   if (code != 200) return code;
   if ((doc["id"] | -1) != job.id || !doc["filament"].is<JsonObject>()) return -203;
+  if (requireActive && (!doc["archived"].is<bool>() || doc["archived"].as<bool>())) return 422;
   const auto f = doc["filament"];
   snprintf(out.name, sizeof(out.name), "%s", f["name"] | "");
   snprintf(out.vendor, sizeof(out.vendor), "%s", f["vendor"]["name"] | "");
@@ -409,7 +458,7 @@ bool spoolLinkReady(const Job& job) {
     String inventory = job.request.inventory;
     while (inventory.endsWith("/")) inventory.remove(inventory.length() - 1);
     if (server.indexOf("://") < 0) server = "http://" + server;
-    if (server != inventory || strcmp(active["tag_store"] | "", "card_uids")) return false;
+    if (server != inventory || (!job.request.manual && strcmp(active["tag_store"] | "", "card_uids"))) return false;
   }
   JsonDocument filter, doc;
   filter["result"]["spoolman_connected"] = true;
@@ -468,63 +517,173 @@ bool sameRequest(const Job& job, const Snapshot& s) {
   return true;
 }
 
-bool tagStillPresent(const Job& job) {
+// A manual assignment is independent of the reader, but is cancelled
+// on a network or integration change just like a tag assignment.
+bool sourceCurrent(const Job& job) {
+  if (job.request.manual) return job.generation == generation;
   return currentTag(millis()) && dispatchEpoch.load() == job.request.epoch;
 }
 
 bool checkTag(const Job& job) {
   AssignUid uid;
-  return tagStillPresent(job) && decodeTag(job.request.tag, job.request.tagKind, uid) &&
-         uniqueActiveTag(job, uid.hex) && tagStillPresent(job);
+  return sourceCurrent(job) && decodeTag(job.request.tag, job.request.tagKind, uid) &&
+         uniqueActiveTag(job, uid.hex) && sourceCurrent(job);
 }
 
 Check checkAssign(Answer& reply) {
   const auto& job = reply.job;
   auto& printer = reply.printer;
   AssignUid uid;
-  if (!tagStillPresent(job) || !decodeTag(job.request.tag, job.request.tagKind, uid)) return Check::Tag;
-  reply.rfid = readExternalRfid(job);
-  if (reply.rfid.retry) {
-    vTaskDelay(pdMS_TO_TICKS(klipperRetryMs));
-    if (!tagStillPresent(job)) return Check::Tag;
-    reply.rfid = readKlipperRfid(job, reply.rfid.externalAt, false);
+  if (!job.request.manual) {
+    if (!sourceCurrent(job) || !decodeTag(job.request.tag, job.request.tagKind, uid)) return Check::Tag;
+    reply.rfid = readExternalRfid(job);
+    if (reply.rfid.retry) {
+      vTaskDelay(pdMS_TO_TICKS(klipperRetryMs));
+      if (!sourceCurrent(job)) return Check::Tag;
+      reply.rfid = readKlipperRfid(job, reply.rfid.externalAt, false);
+    }
+    if (!reply.rfid.confirmed()) return Check::Mode;
   }
-  if (!reply.rfid.confirmed()) return Check::Mode;
   if (!spoolLinkReady(job)) return Check::Inventory;
-  if (!uniqueActiveTag(job, uid.hex)) return Check::Tag;
+  if (!job.request.manual && !uniqueActiveTag(job, uid.hex)) return Check::Tag;
   if (readPrinter(job, printer) != 200 || !readyForAssign(printer, millis())) return Check::Printer;
   if (!sameRequest(job, printer) || !canUseChannel(printer, job.request.channel, job.id))
     return Check::Changed;
-  return tagStillPresent(job) ? Check::Ok : Check::Tag;
+  return sourceCurrent(job) ? Check::Ok : Check::Tag;
 }
 
-int sendAssignment(const Job& job, const Snapshot& printer) {
-  AssignUid uid;
-  if (!decodeTag(job.request.tag, job.request.tagKind, uid)) return 0;
+int sendAssignment(const Job& job, const Snapshot& printer, const Channel& spool) {
   JsonDocument doc;
   doc["channel"] = job.request.channel;
-  auto card = doc["info"]["CARD_UID"].to<JsonArray>();
-  for (size_t i = 0; i < uid.length; ++i) card.add(uid.bytes[i]);
-  if (card.size() != uid.length || doc.overflowed()) return 0;
+  if (job.request.manual) {
+    // Native SpoolLink application without a card scan or a UID binding.
+    auto info = doc["info"].to<JsonObject>();
+    const uint32_t rgb = *spool.color ? strtoul(spool.color, nullptr, 16) : 0xffffff;
+    info["SPOOL_ID"] = job.id;
+    info["VENDOR"] = *spool.vendor ? spool.vendor : "Generic";
+    info["MAIN_TYPE"] = spool.material;
+    info["SUB_TYPE"] = "";
+    info["RGB_1"] = rgb;
+    info["ARGB_COLOR"] = 0xff000000u | rgb;
+    info["ALPHA"] = 255;
+    info["COLOR_NUMS"] = 1;
+    info["OFFICIAL"] = true;
+  } else {
+    AssignUid uid;
+    if (!decodeTag(job.request.tag, job.request.tagKind, uid)) return 0;
+    auto card = doc["info"]["CARD_UID"].to<JsonArray>();
+    for (size_t i = 0; i < uid.length; ++i) card.add(uid.bytes[i]);
+    if (card.size() != uid.length) return 0;
+  }
+  if (doc.overflowed()) return 0;
   String body;
   if (serializeJson(doc, body) != measureJson(doc)) return 0;
   BackendHttp http;
   setupHttp(http);
-  if (!http.begin(String(job.base) + detectPath)) return 0;
+  if (!http.begin(String(job.base) + (job.request.manual ? "/printer/spoollink/set" : detectPath))) return 0;
   http.addHeader("Content-Type", "application/json");
-  if (!readyForAssign(printer, millis()) || !tagStillPresent(job)) return 0;
+  if (!readyForAssign(printer, millis()) || !sourceCurrent(job)) return 0;
   return http.POST(body);
+}
+
+void runStockAssignment(Answer& reply) {
+  const auto& job = reply.job;
+  AssignUid uid;
+  reply.outcome = Outcome::NotSent;
+  reply.check = Check::Tag;
+  if (!sourceCurrent(job) ||
+      (!job.request.manual && !decodeTag(job.request.tag, job.request.tagKind, uid))) return;
+  reply.check = Check::Printer;
+  const int e = job.request.channel;
+  if (readStock(job, reply.printer) != 200 || !reply.printer.stockReady ||
+      !reply.printer.stockEditable[e]) return;
+  reply.check = Check::Changed;
+  if (!sourceCurrent(job)) return;
+  JsonDocument payload;
+  payload["channel"] = e;
+  payload["spool_id"] = job.id;
+  if (job.request.manual) payload["manual"] = true;
+  else payload["uid"] = uid.hex;
+  payload["inventory"] = job.request.inventory;
+  payload["previous_spool_id"] = job.request.ids[e];
+  String body;
+  serializeJson(payload, body);
+  BackendHttp http;
+  setupHttp(http);
+  http.setTimeout(8000);
+  if (!http.begin(String(job.base) + "/v1/assign/prepare") || !sourceCurrent(job)) return;
+  http.addHeader("Content-Type", "application/json");
+  reply.code = http.POST(body);
+  JsonDocument prepared;
+  if (deserializeJson(prepared, http.getString())) return;
+  if (reply.code != 200) {
+    snprintf(reply.reason, sizeof(reply.reason), "%s", prepared["error"] | "");
+    return;
+  }
+  const char* token = prepared["token"] | "";
+  if (strlen(token) != 32 || !sourceCurrent(job)) return;
+  http.end();
+  payload.clear();
+  payload["token"] = token;
+  body = "";
+  serializeJson(payload, body);
+  http.setTimeout(12000);
+  if (!http.begin(String(job.base) + "/v1/assign") || !sourceCurrent(job)) return;
+  http.addHeader("Content-Type", "application/json");
+  reply.code = http.POST(body);
+  JsonDocument result;
+  const bool decoded = !deserializeJson(result, http.getString());
+  if (decoded && reply.code != 200)
+    snprintf(reply.reason, sizeof(reply.reason), "%s", result["error"] | "");
+  const bool confirmed = reply.code == 200 && decoded && (result["ok"] | false) &&
+      (result["channel"] | -1) == e && (result["spool_id"] | 0) == job.id;
+  http.end();
+  reply.check = Check::Ok;
+  reply.outcome = confirmed ? Outcome::Verified : Outcome::Unknown;
+  if (confirmed) {
+    Snapshot observation;
+    if (readStock(job, observation) == 200) reply.printer = observation;
+  }
+}
+
+// Exclude weight, which legitimately changes during a print.
+uint32_t spoolIdentity(const Channel& spool) {
+  uint32_t hash = 2166136261u;
+  for (const char* field : {spool.vendor, spool.material, spool.name, spool.color}) {
+    for (const char* c = field; *c; ++c) hash = (hash ^ uint8_t(*c)) * 16777619u;
+    hash *= 16777619u;
+  }
+  return hash ? hash : 1;
+}
+
+int lookupById(const char* inventory, int id, Channel& spool) {
+  Job lookup{Kind::Spool, generation, {}, id};
+  snprintf(lookup.base, sizeof(lookup.base), "%s", inventory);
+  spool = Channel{};
+  const int code = readSpool(lookup, spool, true);
+  if (code != 200) return code;
+  if (!*spool.material) return 422;
+  spool.spoolId = id;
+  return 200;
 }
 
 void runAssignment(Answer& reply) {
   const auto& job = reply.job;
+  if (job.request.manual &&
+      (lookupById(job.request.inventory, job.id, reply.spool) != 200 ||
+       spoolIdentity(reply.spool) != job.request.manual || !sourceCurrent(job))) {
+    reply.check = Check::Inventory;
+    reply.outcome = Outcome::NotSent;
+    return;
+  }
+  if (job.stock) { runStockAssignment(reply); return; }
   reply.check = checkAssign(reply);
   reply.outcome = Outcome::NotSent;
   if (reply.check != Check::Ok) return;
   const Snapshot before = reply.printer;
   const uint32_t sentAt = millis();
   reply.outcome = dispatchOnce(before, reply.printer, job.request.channel, job.id, reply.code,
-      [&]() { return sendAssignment(job, before); },
+      [&]() { return sendAssignment(job, before, reply.spool); },
       [&](Snapshot& observation) {
         while (millis() - sentAt < verifyAssignMs) {
           vTaskDelay(pdMS_TO_TICKS(240));
@@ -584,19 +743,22 @@ bool submitJob(const Job& job) {
 
 bool submit(Kind kind, const char* base, int id = 0) {
   Job job{kind, generation, {}, id};
+  job.stock = config.stock;
   snprintf(job.base, sizeof(job.base), "%s", base);
   if (kind == Kind::KlipperRetry) job.request.externalAt = rfidProof.externalAt;
   return submitJob(job);
 }
 
-bool submitCheck(Kind kind, int id = 0, int channel = -1) {
+bool submitCheck(Kind kind, int id = 0, int channel = -1, uint32_t manual = 0) {
   Job job{kind, generation, {}, id};
-  snprintf(job.base, sizeof(job.base), "%s", config.origin);
+  job.stock = config.stock;
+  snprintf(job.base, sizeof(job.base), "%s", config.stock ? config.bridge : config.origin);
   snprintf(job.request.inventory, sizeof(job.request.inventory), "%s", inventoryBase);
   snprintf(job.request.tag, sizeof(job.request.tag), "%s", liveUid);
   job.request.tagKind = liveTagKind;
   job.request.epoch = dispatchEpoch.load();
   job.request.channel = channel;
+  job.request.manual = manual;
   if (kind == Kind::Assign) {
     for (int e = 0; e < channelCount; ++e) {
       job.request.ids[e] = state.channel[e].spoolId;
@@ -615,7 +777,27 @@ void copyMetadata(Channel& to, const Channel& from) {
   to.logicalMask = logical;
 }
 
+// Keep U1 fields when the verified Spoolman record lacks a value.
+void mergeStockMetadata(Channel& to, const Channel& from) {
+  const Channel native = to;
+  copyMetadata(to, from);
+  if (!*from.vendor) memcpy(to.vendor, native.vendor, sizeof(to.vendor));
+  if (!*from.material) memcpy(to.material, native.material, sizeof(to.material));
+  if (!*from.color) memcpy(to.color, native.color, sizeof(to.color));
+}
+
 void applyPrinter(Snapshot& printer, int code, uint32_t now) {
+  if (config.stock) {
+    state.stockBridgeAt = printer.stockBridgeAt;
+    state.stockBridgeOnline = code == 200 && printer.stockBridgeOnline;
+    state.stockPrinterOnline = code == 200 && printer.stockPrinterOnline;
+    if (code == 200 && !printer.stockPrinterOnline) {
+      state.printer = Link::Offline;
+      state.printerCode = code;
+      nextPrinter = now + stockPollMs;
+      return;
+    }
+  }
   if (code != 200) {
     state.printerCode = code;
     state.printer = code == -203 ? Link::Incompatible : Link::Offline;
@@ -628,7 +810,9 @@ void applyPrinter(Snapshot& printer, int code, uint32_t now) {
     if (incoming.spoolId != state.channel[e].spoolId) nextMetadata[e] = now;
     for (const auto& previous : state.channel) {
       if (previous.spoolId == incoming.spoolId && previous.metadata) {
-        copyMetadata(incoming, previous);
+        if (!config.stock) copyMetadata(incoming, previous);
+        else if (printer.stockVerified[e]) mergeStockMetadata(incoming, previous);
+        else if (*incoming.material) snprintf(incoming.name, sizeof(incoming.name), "%s", incoming.material);
         break;
       }
     }
@@ -639,8 +823,14 @@ void applyPrinter(Snapshot& printer, int code, uint32_t now) {
   printer.inventoryCode = state.inventoryCode;
   printer.workerStackFree = state.workerStackFree;
   state = printer;
+  if (config.stock && lastOutcome == Outcome::Unknown && !state.stockPending &&
+      lastChannel >= 0 && lastChannel < channelCount && state.stockVerified[lastChannel] &&
+      state.channel[lastChannel].spoolId == lastId) {
+    lastOutcome = Outcome::Verified;
+  }
   backoff = pollMs;
-  nextPrinter = now + (config.experimentalAssign && candidate().spoolId > 0 ? assignPollMs : pollMs);
+  nextPrinter = now + (config.stock ? stockPollMs :
+      config.experimentalAssign && candidate().spoolId > 0 ? assignPollMs : pollMs);
 }
 
 void apply(Answer& reply, uint32_t now) {
@@ -654,6 +844,7 @@ void apply(Answer& reply, uint32_t now) {
     lastCheck = reply.check;
     lastRfidStatus = reply.rfid;
     lastPostCode = reply.code;
+    if (reply.job.stock) snprintf(stockAssignReason, sizeof(stockAssignReason), "%s", reply.reason);
     tagProof = TagProof{};
     if (reply.job.generation == generation) {
       if (reply.printer.hasData) applyPrinter(reply.printer, 200, now);
@@ -693,7 +884,10 @@ void apply(Answer& reply, uint32_t now) {
   for (int e = 0; e < channelCount; ++e) {
     auto& ch = state.channel[e];
     if (ch.spoolId != reply.job.id) continue;
-    if (reply.code == 200) copyMetadata(ch, reply.spool);
+    if (reply.code == 200 && (!config.stock || state.stockVerified[e])) {
+      if (config.stock) mergeStockMetadata(ch, reply.spool);
+      else copyMetadata(ch, reply.spool);
+    }
     if (reply.code == 404) {
       const auto mapped = ch.logicalMask;
       const int afc = ch.afcId;
@@ -719,6 +913,8 @@ void resetSnapshot(uint32_t now) {
   ++generation;
   ++dispatchEpoch;
   state = Snapshot{};
+  for (auto& queued : queuedStock) queued = CandidateKey{};
+  stockAssignReason[0] = 0;
   state.printer = config.enabled ? Link::Waiting : Link::Disabled;
   state.inventory = config.enabled ? Link::Waiting : Link::Disabled;
   nextPrinter = nextInventory = now;
@@ -763,20 +959,42 @@ bool normalizeOrigin(const char* input, char (&out)[originSize]) {
 
 void load() {
   const String stored = prefsGetString("u1_config");
-  if (stored.length() > 2 && stored[1] == '|' && normalizeOrigin(stored.c_str() + 2, config.origin)) {
+  const String stock = prefsGetString("u1_stock");
+  if (stock.length() > 2 && stock[1] == '|' &&
+      normalizeOrigin(stock.c_str() + 2, config.bridge)) config.stock = stock[0] == '1';
+  if (stored.length() >= 2 && stored[1] == '|' &&
+      ((stored.length() == 2 && config.stock) || normalizeOrigin(stored.c_str() + 2, config.origin))) {
     config.enabled = stored[0] == '1';
-    config.experimentalAssign = config.enabled && prefsGetString("u1_assign") == config.origin;
+    config.experimentalAssign = config.enabled && *config.origin &&
+        prefsGetString("u1_assign") == config.origin;
   }
   resetSnapshot(millis());
 }
 
 bool save(bool enabled, const char* origin, bool experimentalAssign) {
-  if (assignBusy) return false;
+  return saveIntegration(enabled, origin, experimentalAssign, config.stock, config.bridge);
+}
+
+bool saveIntegration(bool enabled, const char* origin, bool experimentalAssign,
+                     bool stock, const char* bridge) {
+  if (assignBusy || ((config.stock || stock) && backendJobState() != BJS_IDLE)) return false;
   Settings next;
   if (*origin && !normalizeOrigin(origin, next.origin)) return false;
-  if (enabled && !*next.origin) return false;
+  if (*bridge && !normalizeOrigin(bridge, next.bridge)) return false;
+  if ((stock && !*next.bridge) || (enabled && !stock && !*next.origin)) return false;
+  next.stock = stock;
+  if (config.stock != stock || strcmp(config.bridge, next.bridge)) {
+    const String record = String(stock ? "1|" : "0|") + next.bridge;
+    if (!prefsPutString("u1_stock", record.c_str())) return false;
+    config.stock = stock;
+    memcpy(config.bridge, next.bridge, sizeof(config.bridge));
+    testPending = false;
+    lastOutcome = Outcome::None;
+    forgetTag();
+    resetSnapshot(millis());
+  }
   next.enabled = enabled;
-  next.experimentalAssign = enabled && experimentalAssign;
+  next.experimentalAssign = enabled && experimentalAssign && *next.origin;
   if (config.enabled != next.enabled || strcmp(config.origin, next.origin)) {
     // An opt-in for one printer must not carry over to a changed integration.
     if (!prefsPutString("u1_assign", "-")) return false;
@@ -802,7 +1020,7 @@ bool save(bool enabled, const char* origin, bool experimentalAssign) {
 }
 
 bool testConnection() {
-  if (!*config.origin || !wifiManagerIsConnected()) return false;
+  if (!*(config.stock ? config.bridge : config.origin) || !wifiManagerIsConnected()) return false;
   testPending = true;
   state.printer = Link::Waiting;
   return true;
@@ -837,12 +1055,20 @@ void tick() {
   for (auto* reader : readers) collect(*reader, now);
   collect(assignTask, now);
   if (!wifi) {
+    state.stockBridgeOnline = state.stockPrinterOnline = false;
     if (config.enabled) state.printer = state.inventory = Link::Offline;
     return;
   }
   if (assignBusy) return;
+  if (config.stock) {
+    for (int e = 0; e < channelCount; ++e) {
+      const auto queued = queuedStock[e];
+      queuedStock[e] = CandidateKey{};
+      if (queued.spoolId > 0 && queued == currentCandidateKey() && requestAssign(e)) return;
+    }
+  }
   if (!printerTask.inFlight && (testPending || (config.enabled && due(now, nextPrinter)))) {
-    if (submit(Kind::Printer, config.origin)) testPending = false;
+    if (submit(Kind::Printer, config.stock ? config.bridge : config.origin)) testPending = false;
     else {
       state.printer = Link::Offline;
       state.printerCode = -204;
@@ -857,23 +1083,23 @@ void tick() {
   }
   const auto current = currentCandidateKey();
   const bool printerOnline = !stale(now);
-  const bool canPrepare = config.experimentalAssign && inventoryChecked && printerOnline &&
+  const bool canPrepare = (config.stock || config.experimentalAssign) && inventoryChecked && printerOnline &&
       state.inventory == Link::Online &&
-      lastOutcome != Outcome::Unknown && lastOutcome != Outcome::Conflict;
+      (config.stock || (lastOutcome != Outcome::Unknown && lastOutcome != Outcome::Conflict));
   const bool presented = canPrepare && current.spoolId > 0 &&
-      currentTag(now) && readyForAssign(state, now);
+      currentTag(now) && (config.stock ? state.stockReady : readyForAssign(state, now));
   const uint32_t rfidInterval = rfidProof.confirmed() ? rfidRefreshMs : rfidRetryMs;
   // The slow configuration probe runs independently of printer status and tag checks.
-  if (canPrepare && !rfidTask.inFlight) {
+  if (!config.stock && canPrepare && !rfidTask.inFlight) {
     if (klipperRetryDue(rfidProof.retry, now, rfidProof.externalAt, rfidProof.checkedAt, rfidConfirmationMs))
       submit(Kind::KlipperRetry, config.origin);
     else if (!rfidProof.completed || (presented && now - rfidProof.checkedAt >= rfidInterval))
       submit(Kind::Rfid, config.origin);
   }
   if (inventoryTask.inFlight) return;
-  if (presented && tagProof.refreshDue(current, now) &&
+  if (!config.stock && presented && tagProof.refreshDue(current, now) &&
       submitCheck(Kind::Eligibility, current.spoolId)) return;
-  if (canPrepare && (!spoolLinkProof.completed ||
+  if (!config.stock && canPrepare && (!spoolLinkProof.completed ||
       (presented && spoolLinkProof.refreshDue(now))) && submitCheck(Kind::SpoolLink)) return;
   if (due(now, nextInventory)) {
     if (!submit(Kind::Inventory, inventoryBase)) nextInventory = now + pollMs;
@@ -976,6 +1202,10 @@ Candidate candidate() {
 bool assignAllowed(int channel) {
   const uint32_t now = millis();
   const auto current = currentCandidateKey();
+  if (config.stock) {
+    return config.enabled && !stale(now) && state.stockPrinterOnline && state.stockReady &&
+        current.spoolId > 0 && currentTag(now) && channel >= 0 && channel < channelCount;
+  }
   const AssignGate gate{
       config.enabled && config.experimentalAssign, !assignBusy,
       onlineForAssign(state),
@@ -986,18 +1216,10 @@ bool assignAllowed(int channel) {
   return allowAssign(gate, state, now, channel, current.spoolId);
 }
 
-bool requestAssign(int channel) {
-  if (!assignAllowed(channel)) {
-    if (config.experimentalAssign && !assignBusy &&
-        lastOutcome != Outcome::Unknown && lastOutcome != Outcome::Conflict) {
-      lastOutcome = Outcome::NotSent;
-      lastCheck = Check::Changed;
-    }
-    return false;
-  }
-  const int id = candidate().spoolId;
+static bool startAssign(int channel, int id, uint32_t manual) {
+  if (config.stock) stockAssignReason[0] = 0;
   const auto before = backendJobMemory();
-  if (id <= 0 || !submitCheck(Kind::Assign, id, channel)) {
+  if (id <= 0 || !submitCheck(Kind::Assign, id, channel, manual)) {
     lastOutcome = Outcome::NotSent;
     lastCheck = Check::Worker;
     return false;
@@ -1015,9 +1237,87 @@ bool requestAssign(int channel) {
   return true;
 }
 
+bool requestAssign(int channel) {
+  if (!assignAllowed(channel)) {
+    if ((config.stock || config.experimentalAssign) && !assignBusy &&
+        lastOutcome != Outcome::Unknown && lastOutcome != Outcome::Conflict) {
+      lastOutcome = Outcome::NotSent;
+      lastCheck = Check::Changed;
+    }
+    return false;
+  }
+  if (config.stock && assignBusy) {
+    queuedStock[channel] = currentCandidateKey();
+    return true;
+  }
+  return startAssign(channel, candidate().spoolId, 0);
+}
+
+struct Preview {
+  uint32_t ticket, at, version, identity;
+  int channel, id, previous;
+};
+static Preview previews[2]{};
+static uint32_t nextTicket = 0;
+
+bool assignByIdAllowed(int channel, int id) {
+  if (!config.enabled || !*inventoryBase || assignBusy || channel < 0 ||
+      channel >= channelCount || id < 1 || id > 999999 || stale(millis())) return false;
+  if (config.stock) return state.stockReady && state.stockPrinterOnline && state.stockEditable[channel];
+  return config.experimentalAssign && onlineForAssign(state) && readyForAssign(state, millis()) &&
+      lastOutcome != Outcome::Unknown && lastOutcome != Outcome::Conflict &&
+      canUseChannel(state, channel, id);
+}
+
+int previewById(int channel, int id, bool web, Channel& spool, uint32_t& ticket) {
+  Preview& p = previews[web];
+  ticket = p.ticket = 0;
+  if (!assignByIdAllowed(channel, id)) return 409;
+  const int code = lookupById(inventoryBase, id, spool);
+  if (code != 200) return code;
+  if (++nextTicket == 0) ++nextTicket;
+  ticket = nextTicket;
+  p = {ticket, millis(), generation, spoolIdentity(spool), channel, id, state.channel[channel].spoolId};
+  return 200;
+}
+
+bool confirmById(int channel, int id, bool web, uint32_t ticket) {
+  const Preview p = previews[web];
+  if (!ticket || p.ticket != ticket || p.channel != channel || p.id != id) return false;
+  previews[web].ticket = 0;
+  if (p.version != generation || millis() - p.at > 90000 || !assignByIdAllowed(channel, id) ||
+      p.previous != state.channel[channel].spoolId) return false;
+  return startAssign(channel, id, p.identity);
+}
+
 bool assigning() { return assignBusy; }
 
+int stockWeight(const char* inventory, int spool, float remaining, float gross,
+                const char* lastUsed, uint32_t timeoutMs) {
+  BackendHttp http;
+  setupHttp(http);
+  http.setTimeout(timeoutMs);
+  if (!config.stock || !*config.bridge || !http.begin(String(config.bridge) + "/v1/weight"))
+    return -1;
+  JsonDocument payload;
+  payload["spool_id"] = spool;
+  payload["inventory"] = inventory;
+  payload["remaining_weight"] = roundf(remaining);
+  if (gross >= 0.0f) payload["gross_weight"] = gross;
+  if (lastUsed && *lastUsed) payload["last_used"] = lastUsed;
+  String body;
+  serializeJson(payload, body);
+  http.addHeader("Content-Type", "application/json");
+  return http.POST(body);
+}
+
 const char* externalRfidStatus() {
+  if (config.stock) {
+    if (state.printer == Link::Disabled) return "Off";
+    if (state.printer == Link::Waiting) return "Checking";
+    return state.stockBridgeOnline && millis() - state.stockBridgeAt <= staleMs
+        ? "Stock Bridge online" : "Stock Bridge unavailable";
+  }
   if (rfidProof.confirmed() && millis() - rfidProof.externalAt >= rfidConfirmationMs)
     return "RFID External confirmation expired";
   return rfidStatusText(rfidProof);
@@ -1026,9 +1326,13 @@ const char* externalRfidStatus() {
 void assignStatus(char (&text)[96], bool localize) {
   const auto display = [localize](const char* text) { return localize ? editionText(text) : text; };
   text[0] = '\0';
-  if (!config.experimentalAssign) return;
+  if (!config.stock && !config.experimentalAssign) return;
   if (assignBusy) {
     snprintf(text, sizeof(text), display("Assigning... E%d"), lastChannel);
+    return;
+  }
+  if (config.stock && *stockAssignReason) {
+    snprintf(text, sizeof(text), display("Assign failed: %s"), display(stockAssignReason));
     return;
   }
   switch (lastOutcome) {
@@ -1052,9 +1356,10 @@ void assignStatus(char (&text)[96], bool localize) {
   } else {
     const auto current = currentCandidateKey();
     if (current.spoolId > 0) {
-      if (!rfidProof.confirmed()) check = Check::Mode;
-      else if (!readyForAssign(state, millis())) check = Check::Printer;
-      else if (spoolLinkProof.completed && !spoolLinkProof.ok) check = Check::Inventory;
+      if (!config.stock && !rfidProof.confirmed()) check = Check::Mode;
+      else if (config.stock && !stale(millis()) && !state.stockReady) check = Check::Inventory;
+      else if (config.stock ? stale(millis()) : !readyForAssign(state, millis())) check = Check::Printer;
+      else if (!config.stock && spoolLinkProof.completed && !spoolLinkProof.ok) check = Check::Inventory;
       else if (tagProof.candidate == current && tagProof.check.completed && !tagProof.check.ok)
         check = Check::Tag;
     }
@@ -1063,9 +1368,11 @@ void assignStatus(char (&text)[96], bool localize) {
     case Check::Mode:
       reason = rejected ? rfidStatusText(lastRfidStatus) : externalRfidStatus();
       break;
-    case Check::Inventory: reason = "SpoolLink / Spoolman is unconfirmed"; break;
+    case Check::Inventory:
+      reason = config.stock ? "Spoolman unavailable." : "SpoolLink / Spoolman is unconfirmed";
+      break;
     case Check::Tag: reason = "Active NFC link is unconfirmed"; break;
-    case Check::Printer: reason = "Waiting for U1 standby"; break;
+    case Check::Printer: reason = config.stock ? "U1 offline" : "Waiting for U1"; break;
     case Check::Changed: reason = "U1 channels or mapping changed"; break;
     case Check::Worker: reason = "Assign network task unavailable"; break;
     case Check::Ok: break;
