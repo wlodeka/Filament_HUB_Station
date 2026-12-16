@@ -8,6 +8,11 @@ Full Spoolman integration with both original Snapmaker U1 firmware and PAXX12 ex
 
 **Keep your original U1 firmware.** STOCK uses a small Docker service on your server. PAXX12 connects directly.
 
+## QUICK USER GUIDE
+
+- [**English – Download PDF**](https://github.com/wlodeka/Filament_HUB_Station/releases/download/v1.1.1/FHS_PRO_Quick_User_Guide_v1.1.1_EN.pdf)
+- [**Polski – Pobierz PDF**](https://github.com/wlodeka/Filament_HUB_Station/releases/download/v1.1.1/FHS_PRO_Quick_User_Guide_v1.1.1_PL.pdf)
+
 [Compatibility](#firmware-compatibility) · [Setup in English](stock-bridge/README.md) · [Instalacja po polsku](stock-bridge/INSTALACJA_PL.md)
 
 **Smart filament management, real-world weighing, NFC identification and spectral color analysis — integrated with Spoolman and Snapmaker U1.**
