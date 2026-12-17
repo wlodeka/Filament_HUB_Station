@@ -1,5 +1,16 @@
 # Filament HUB Station PRO
 
+## FHS EASY INSTALL FOR WINDOWS
+
+**FHS PRO â€“ No Coding. No Hassle. Just Print.**
+
+[**Download FHS_Easy_Install.exe for Windows x64**](https://github.com/wlodeka/Filament_HUB_Station/releases/download/v1.1.1/FHS_Easy_Install.exe) Â· [Requirements and safety checks](easy-install/README.md)
+
+1. With the U1 idle, open the installer. Enter your Linux server IP, SSH credentials, U1 IP and FHS PRO IP. Verify the SSH fingerprint before accepting it.
+2. Choose **QUICK INSTALL** for a new Spoolman or **BRIDGE ONLY** to keep your existing Spoolman. Select **INSTALL** and review the plan.
+3. On **STOCK**, enable automatic accounting only after confirming no other tracker deducts filament for this printer. **PAXX12** uses native accounting without Stock Bridge.
+4. Enter the displayed addresses in FHS PRO and verify connectivity on the device.
+
 **STOCK FIRMWARE SUPPORTED** · **PAXX12 EXTENDED FIRMWARE SUPPORTED**
 
 ### One device. One firmware. Two integration modes.
