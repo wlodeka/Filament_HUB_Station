@@ -11,7 +11,14 @@
 3. On **STOCK**, enable automatic accounting only after confirming no other tracker deducts filament for this printer. **PAXX12** uses native accounting without Stock Bridge.
 4. Enter the displayed addresses in FHS PRO and verify connectivity on the device.
 
-**STOCK FIRMWARE SUPPORTED** · **PAXX12 EXTENDED FIRMWARE SUPPORTED**
+## FULL DUAL FIRMWARE SUPPORT
+
+![STOCK](https://img.shields.io/badge/STOCK-FULLY_SUPPORTED-2EA44F?style=for-the-badge)
+![PAXX12](https://img.shields.io/badge/PAXX12-FULLY_SUPPORTED-0078D4?style=for-the-badge)
+
+### One device. One firmware. Two integration modes.
+
+**No printer firmware modification required.**
 
 ### One device. One firmware. Two integration modes.
 
